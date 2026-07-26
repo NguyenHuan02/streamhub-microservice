@@ -39,3 +39,4 @@ Welcome to the **Video Streaming Microservices Ecosystem**, a refactored high-pe
    ```bash
    ./manage.sh status
    ```
+# streamhub-microservice
