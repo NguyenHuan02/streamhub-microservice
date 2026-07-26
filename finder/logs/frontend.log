@@ -1,0 +1,233 @@
+
+> streamhub-ui@0.0.0 start
+> ng serve
+
+❯ Building...
+✔ Building...
+Initial chunk files | Names            |  Raw size
+styles.css          | styles           | 395.91 kB | 
+scripts.js          | scripts          | 107.73 kB | 
+main.js             | main             |  64.21 kB | 
+chunk-ZDQGRRFU.js   | -                |   5.99 kB | 
+chunk-JVRCLPPF.js   | -                |   4.93 kB | 
+chunk-45FIMLBS.js   | -                |   2.25 kB | 
+chunk-7YIUF5V3.js   | -                |   1.57 kB | 
+chunk-KMHSLHDW.js   | -                |   1.37 kB | 
+chunk-VUJOFXKG.js   | -                | 938 bytes | 
+chunk-2OFV7S3W.js   | -                | 239 bytes | 
+polyfills.js        | polyfills        |  95 bytes | 
+
+                    | Initial total    | 585.22 kB
+
+Lazy chunk files    | Names            |  Raw size
+chunk-HWO67B3K.js   | video-detail     | 213.40 kB | 
+chunk-QPK6HDRS.js   | home             | 140.21 kB | 
+chunk-U67CJGD5.js   | trending         | 136.16 kB | 
+chunk-V34FHKQL.js   | videos           | 121.33 kB | 
+chunk-GXBUBQZB.js   | users            |  97.73 kB | 
+chunk-CXD4ZUCB.js   | channel          |  93.28 kB | 
+chunk-CD7XIV3R.js   | upgrade-requests |  86.44 kB | 
+chunk-64MD5LPF.js   | profile          |  82.20 kB | 
+chunk-H5CFKZLK.js   | dashboard        |  77.86 kB | 
+chunk-QVUT2YJN.js   | my-videos        |  68.24 kB | 
+chunk-XAUVKN66.js   | categories       |  62.62 kB | 
+chunk-THGKXNVP.js   | customers        |  41.38 kB | 
+chunk-LQU66PPP.js   | register         |  26.85 kB | 
+chunk-N7SZRLVJ.js   | -                |  24.81 kB | 
+chunk-Z5QODLAF.js   | login            |  22.63 kB | 
+...and 5 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [8.456 seconds] - 2026-07-26T12:29:10.443Z
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/channel/channel.html:338:39:
+[37m      338 │                     {{ video.category?.[32mname[37m || 'General' }}
+          ╵                                        [32m~~~~[0m
+
+  Warning occurs in the template of component Channel.
+
+    src/app/features/channel/channel.ts:20:15:
+[37m      20 │   templateUrl: [32m'./channel.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/dashboard/dashboard.html:377:33:
+[37m      377 │                   {{ v.category?.[32mname[37m || 'General' }}
+          ╵                                  [32m~~~~[0m
+
+  Warning occurs in the template of component Dashboard.
+
+    src/app/features/dashboard/dashboard.ts:21:15:
+[37m      21 │   templateUrl: [32m'./dashboard.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/home/home.html:190:134:
+[37m      190 │ ... me-1"></i>{{ featured.category?.[32mname[37m || 'Công nghệ' }}</span>
+          ╵                                     [32m~~~~[0m
+
+  Warning occurs in the template of component Home.
+
+    src/app/features/home/home.ts:26:15:
+[37m      26 │   templateUrl: [32m'./home.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/home/home.html:307:39:
+[37m      307 │                     {{ video.category?.[32mname[37m || 'General' }}
+          ╵                                        [32m~~~~[0m
+
+  Warning occurs in the template of component Home.
+
+    src/app/features/home/home.ts:26:15:
+[37m      26 │   templateUrl: [32m'./home.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/my-videos/my-videos.html:175:35:
+[37m      175 │                 {{ video.category?.[32mname[37m || 'General' }}
+          ╵                                    [32m~~~~[0m
+
+  Warning occurs in the template of component MyVideos.
+
+    src/app/features/my-videos/my-videos.ts:14:15:
+[37m      14 │   templateUrl: [32m'./my-videos.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/my-videos/my-videos.html:217:35:
+[37m      217 │                 {{ video.category?.[32mname[37m || 'General' }}
+          ╵                                    [32m~~~~[0m
+
+  Warning occurs in the template of component MyVideos.
+
+    src/app/features/my-videos/my-videos.ts:14:15:
+[37m      14 │   templateUrl: [32m'./my-videos.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/my-videos/my-videos.html:260:42:
+[37m      260 │                   {{ item.video.category?.[32mname[37m || 'General' }}
+          ╵                                           [32m~~~~[0m
+
+  Warning occurs in the template of component MyVideos.
+
+    src/app/features/my-videos/my-videos.ts:14:15:
+[37m      14 │   templateUrl: [32m'./my-videos.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/trending/trending.html:241:55:
+[37m      241 │ ...    🔥 {{ topSpotlights()[0].category[32m?.na[37mme || 'Xu Hướng' }}
+          ╵                                        [32m~~~~[0m
+
+  Warning occurs in the template of component Trending.
+
+    src/app/features/trending/trending.ts:26:15:
+[37m      26 │   templateUrl: [32m'./trending.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/trending/trending.html:274:52:
+[37m      274 │ ...               {{ topSpotlights()[1].category?.[32mname[37m || 'Trend' }}
+          ╵                                                   [32m~~~~[0m
+
+  Warning occurs in the template of component Trending.
+
+    src/app/features/trending/trending.ts:26:15:
+[37m      26 │   templateUrl: [32m'./trending.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/trending/trending.html:294:52:
+[37m      294 │ ...               {{ topSpotlights()[2].category?.[32mname[37m || 'Trend' }}
+          ╵                                                   [32m~~~~[0m
+
+  Warning occurs in the template of component Trending.
+
+    src/app/features/trending/trending.ts:26:15:
+[37m      26 │   templateUrl: [32m'./trending.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/trending/trending.html:357:41:
+[37m      357 │                       {{ video.category?.[32mname[37m || 'General' }}
+          ╵                                          [32m~~~~[0m
+
+  Warning occurs in the template of component Trending.
+
+    src/app/features/trending/trending.ts:26:15:
+[37m      26 │   templateUrl: [32m'./trending.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/trending/trending.html:440:40:
+[37m      440 │                       {{ reel.category?.[32mname[37m || 'Trend' }}
+          ╵                                         [32m~~~~[0m
+
+  Warning occurs in the template of component Trending.
+
+    src/app/features/trending/trending.ts:26:15:
+[37m      26 │   templateUrl: [32m'./trending.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/video-detail/video-detail.html:859:100:
+[37m      859 │ ... fw-bold mb-1">#{{ idx + 1 }} • {{ rel.category[32m?.na[37mme }}</span>
+          ╵                                                   [32m~~~~[0m
+
+  Warning occurs in the template of component VideoDetail.
+
+    src/app/features/video-detail/video-detail.ts:21:15:
+[37m      21 │   templateUrl: [32m'./video-detail.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/videos/videos.html:131:37:
+[37m      131 │                   {{ video.category?.[32mname[37m || 'General' }}
+          ╵                                      [32m~~~~[0m
+
+  Warning occurs in the template of component Videos.
+
+    src/app/features/videos/videos.ts:21:15:
+[37m      21 │   templateUrl: [32m'./videos.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8113: NgClass is not used within the template of MainLayout[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/layouts/main-layout/main-layout.ts:11:62:
+[37m      11 │ ...orts: [RouterOutlet, RouterLink, RouterLinkActive, NgIf, [32mNgClass[37m],
+         ╵                                                             [32m~~~~~~~[0m
+
+
+Watch mode enabled. Watching for file changes...
+NOTE: Raw file sizes do not reflect development server per-request transformations.
+  ➜  Local:   http://localhost:4200/
