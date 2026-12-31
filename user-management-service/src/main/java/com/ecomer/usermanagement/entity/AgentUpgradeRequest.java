@@ -32,6 +32,12 @@ public class AgentUpgradeRequest {
     @Column(name = "channel_name", nullable = false)
     private String channelName;
 
+    @Column(name = "property_id")
+    private Long propertyId;
+
+    @Column(name = "property_name")
+    private String propertyName;
+
     @Column(columnDefinition = "TEXT")
     private String reason;
 

@@ -1,0 +1,95 @@
+spring:
+  application:
+    name: job-service
+  profiles:
+    active: dev
+
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 50MB
+      max-request-size: 50MB
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/postgres
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: JobServiceHikariPool
+      maximum-pool-size: 5
+      minimum-idle: 1
+      idle-timeout: 120000
+      max-lifetime: 600000
+      connection-timeout: 10000
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: false
+        jdbc:
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+    show-sql: false
+    open-in-view: false
+
+server:
+  port: 8085
+  servlet:
+    context-path: /api/v1
+  tomcat:
+    threads:
+      min-spare: 2
+      max: 24
+    max-connections: 200
+    accept-count: 50
+
+app:
+  job:
+    engine:
+      auto-start: ${JOB_ENGINE_AUTO_START:false}
+      dispatcher-tick-seconds: ${JOB_DISPATCHER_TICK_SECONDS:60}
+      max-ram-mb: ${JOB_MAX_RAM_MB:256}
+      max-heap-usage-percent: ${JOB_MAX_HEAP_PERCENT:75}
+      max-cpu-load-percent: ${JOB_MAX_CPU_PERCENT:70}
+      max-concurrent-jobs: ${JOB_MAX_CONCURRENT_JOBS:2}
+      max-upload-file-size-mb: ${JOB_MAX_UPLOAD_MB:20}
+      failure-backoff-seconds: ${JOB_FAILURE_BACKOFF_SECONDS:120}
+      pause-batch-jobs-when-stopped: ${JOB_PAUSE_BATCH_WHEN_STOPPED:false}
+    thread-pool:
+      core-size: ${JOB_POOL_CORE_SIZE:2}
+      max-size: ${JOB_POOL_MAX_SIZE:4}
+      queue-capacity: ${JOB_POOL_QUEUE_CAPACITY:200}
+      thread-name-prefix: "JobWorker-"
+    scheduler:
+      pool-size: ${JOB_SCHEDULER_POOL_SIZE:2}
+    http:
+      connect-timeout-ms: 3000
+      read-timeout-ms: 15000
+    storage-dir: "/Users/huannguyen/Documents/stay-manager-microservice/finder/job-storage"
+  product-service:
+    url: ${PRODUCT_SERVICE_URL:http://localhost:8082}
+  workspace-root: ${STAY_WORKSPACE_ROOT:/Users/huannguyen/Documents/stay-manager-microservice}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+rbac:
+  internal-secret: ${RBAC_INTERNAL_SECRET:your-secret-key-change-this-in-production-environment-please-use-at-least-32-characters}
+
+logging:
+  level:
+    root: INFO
+    com.ecomer.jobservice: INFO
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"

@@ -1,0 +1,46 @@
+server:
+  port: ${SERVER_PORT:8090}
+  servlet:
+    context-path: /api/v1
+  tomcat:
+    threads:
+      min-spare: 2
+      max: 32
+    max-connections: 250
+    accept-count: 50
+
+spring:
+  application:
+    name: blog-service
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/stay_blog}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+      idle-timeout: 120000
+      max-lifetime: 600000
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+app:
+  notification-service-url: ${NOTIFICATION_SERVICE_URL:http://localhost:8083/api/v1/notifications}
+  upload-dir: ${BLOG_UPLOAD_DIR:/Users/huannguyen/Documents/stay-manager-microservice/blog-service/uploads}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+logging:
+  level:
+    com.ecomer.blog: INFO

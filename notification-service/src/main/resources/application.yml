@@ -2,15 +2,30 @@ server:
   port: 8083
   servlet:
     context-path: /api/v1
+  tomcat:
+    threads:
+      min-spare: 2
+      max: 32
+    max-connections: 300
+    accept-count: 50
 
 spring:
   application:
     name: notification-service
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5434/streamhub_notifications}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/stay_notifications}
     username: ${SPRING_DATASOURCE_USERNAME:postgres}
     password: ${SPRING_DATASOURCE_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+      idle-timeout: 120000
+      max-lifetime: 600000
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
   jpa:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
@@ -29,15 +44,28 @@ spring:
     password: ${SPRING_RABBITMQ_PASSWORD:guest}
     listener:
       simple:
+        concurrency: 1
+        max-concurrency: 3
+        prefetch: 10
+        missing-queues-fatal: false
         retry:
           enabled: true
-          initial-interval: 1000ms
+          initial-interval: 2000ms
           max-attempts: 3
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
 
 logging:
   level:
     root: INFO
-    com.ecomer: DEBUG
-    org.springframework.amqp: INFO
+    com.ecomer: INFO
+    org.springframework.amqp: WARN
   pattern:
     console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"

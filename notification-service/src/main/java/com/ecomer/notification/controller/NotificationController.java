@@ -70,4 +70,6 @@ public class NotificationController {
 
         return ResponseEntity.ok(notificationService.createNotification(recipient, sender, type, title, message, targetUrl, icon, bgClass));
     }
+
+    
 }

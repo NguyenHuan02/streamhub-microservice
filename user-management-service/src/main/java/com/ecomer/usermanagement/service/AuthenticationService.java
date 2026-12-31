@@ -5,6 +5,7 @@ import com.ecomer.usermanagement.dto.AuthResponse;
 import com.ecomer.usermanagement.dto.SignUpRequest;
 import com.ecomer.usermanagement.dto.UserDTO;
 import com.ecomer.usermanagement.entity.User;
+import com.ecomer.usermanagement.repository.UserRepository;
 import com.ecomer.usermanagement.security.JwtTokenProvider;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +14,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Slf4j
@@ -27,8 +29,22 @@ public class AuthenticationService {
     @Autowired
     private JwtTokenProvider tokenProvider;
 
+    @Autowired
+    private CustomUserDetailsService customUserDetailsService;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Transactional(rollbackFor = Throwable.class)
     public AuthResponse login(AuthRequest authRequest) {
         log.info("Login attempt for user: {}", authRequest.getUsername());
+
+        // Pre-check raw account status (bypasses @SQLRestriction) so deleted (valid_flag=2)
+        // and locked (valid_flag=3) accounts return exact role/owner-specific messages.
+        if (authRequest.getUsername() != null && !authRequest.getUsername().isBlank()) {
+            userRepository.findRawByUsernameOrEmail(authRequest.getUsername().trim())
+                    .ifPresent(userService::validateAccountLoginAccess);
+        }
 
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
@@ -57,11 +73,12 @@ public class AuthenticationService {
                 .build();
     }
 
+    @Transactional(rollbackFor = Throwable.class)
     public AuthResponse register(SignUpRequest signUpRequest) {
         log.info("Registration attempt for user: {}", signUpRequest.getUsername());
 
         UserDTO userDTO = userService.createUser(signUpRequest);
-        User user = userService.getUserEntityByUsername(signUpRequest.getUsername());
+        User user = (User) customUserDetailsService.loadUserByUsername(signUpRequest.getUsername());
 
         String accessToken = tokenProvider.generateAccessToken(user);
         String refreshToken = tokenProvider.generateRefreshToken(user);
@@ -77,6 +94,7 @@ public class AuthenticationService {
                 .build();
     }
 
+    @Transactional(readOnly = true)
     public AuthResponse refreshToken(String refreshToken) {
         log.info("Refreshing token");
 
@@ -85,7 +103,9 @@ public class AuthenticationService {
         }
 
         String username = tokenProvider.extractUsername(refreshToken);
-        User user = userService.getUserEntityByUsername(username);
+        userRepository.findRawByUsernameOrEmail(username)
+                .ifPresent(userService::validateAccountLoginAccess);
+        User user = (User) customUserDetailsService.loadUserByUsername(username);
 
         String newAccessToken = tokenProvider.generateAccessToken(user);
 
@@ -98,6 +118,7 @@ public class AuthenticationService {
                 .build();
     }
 
+    @Transactional(rollbackFor = Throwable.class)
     public void logout() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.getPrincipal() instanceof User) {

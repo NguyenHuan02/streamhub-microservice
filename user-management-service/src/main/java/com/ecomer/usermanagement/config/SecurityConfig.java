@@ -32,7 +32,7 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOriginPatterns(Arrays.asList("*"));
+        configuration.setAllowedOriginPatterns(Arrays.asList("http://localhost:*", "http://127.0.0.1:*", "https://*.staymanager.*"));
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH", "HEAD"));
         configuration.setAllowedHeaders(Arrays.asList("*"));
         configuration.setExposedHeaders(Arrays.asList("Authorization", "Content-Type", "Accept", "X-Requested-With", "remember-me"));
@@ -77,15 +77,19 @@ public class SecurityConfig {
                 .exceptionHandling(exception -> exception.authenticationEntryPoint(jwtAuthenticationEntryPoint))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authz -> authz
-                        .requestMatchers("/auth/login", "/auth/register", "/auth/refresh", "/health").permitAll()
+                        .requestMatchers("/auth/login", "/auth/register", "/auth/refresh", "/auth/google", "/auth/google/config", "/auth/forgot-password", "/auth/reset-password", "/health").permitAll()
+                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/actuator/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/users/*/followers", "/users/*/following", "/users/*/follow-stats", "/users/public/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/users/follow/**").authenticated()
-                        .requestMatchers(HttpMethod.DELETE, "/users/unfollow/**").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/users/**").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/users/**").authenticated()
-                        .requestMatchers(HttpMethod.PUT, "/users/**").authenticated()
-                        .requestMatchers(HttpMethod.DELETE, "/users/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/permissions/endpoint-map", "/permissions/rbac-snapshot").permitAll()
+                        .requestMatchers("/permissions/**").authenticated()
+                        .requestMatchers("/platform-rbac/**").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/users/upgrade-requests").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/users/public/**", "/users/vip/tiers", "/users/vip/internal/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/users", "/users/**", "/users/upgrade-requests/**").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/users/**", "/users/upgrade-requests/**").authenticated()
+                        .requestMatchers(HttpMethod.DELETE, "/users/**").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/users/agents/**").authenticated()
+                        .requestMatchers("/agent-rbac/**").authenticated()
                         .anyRequest().authenticated()
                 );
 

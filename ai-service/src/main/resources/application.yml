@@ -1,0 +1,46 @@
+server:
+  port: ${SERVER_PORT:8088}
+  servlet:
+    context-path: /api/v1
+  tomcat:
+    threads:
+      min-spare: 2
+      max: 32
+    max-connections: 250
+    accept-count: 50
+
+spring:
+  application:
+    name: ai-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/stay_ai}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 4
+      minimum-idle: 1
+      idle-timeout: 120000
+      max-lifetime: 600000
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+app:
+  product-service-url: ${PRODUCT_SERVICE_URL:http://localhost:8082}
+  ai:
+    gemini-api-key: ${GEMINI_API_KEY:}
+    gemini-model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+    ollama-url: ${OLLAMA_URL:http://127.0.0.1:11434}
+    ollama-model: ${OLLAMA_MODEL:qwen3:8b}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+logging:
+  level:
+    com.ecomer.ai: INFO

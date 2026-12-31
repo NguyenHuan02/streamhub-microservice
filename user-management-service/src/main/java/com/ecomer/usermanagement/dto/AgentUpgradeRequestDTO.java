@@ -19,6 +19,8 @@ public class AgentUpgradeRequestDTO {
     private String email;
     private String fullName;
     private String channelName;
+    private Long propertyId;
+    private String propertyName;
     private String reason;
     private AgentUpgradeRequest.RequestStatus status;
     private String adminNote;

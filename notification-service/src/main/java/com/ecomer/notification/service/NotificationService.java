@@ -7,6 +7,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -34,7 +36,7 @@ public class NotificationService {
         return notificationRepository.countUnreadByRecipientUsername(username);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Throwable.class)
     public NotificationDTO markAsRead(Long id) {
         Notification notification = notificationRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Notification not found with id: " + id));
@@ -42,20 +44,20 @@ public class NotificationService {
         return NotificationDTO.fromEntity(notificationRepository.save(notification));
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Throwable.class)
     public void markAllAsRead(String username) {
         List<Notification> list = notificationRepository.findByRecipientUsernameIgnoreCase(username);
         list.forEach(n -> n.setIsRead(true));
         notificationRepository.saveAll(list);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Throwable.class)
     public void deleteNotification(Long id) {
         log.info("Deleting notification with id: {}", id);
         notificationRepository.deleteById(id);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Throwable.class)
     public NotificationDTO createNotification(String recipient, String sender, String type, String title, String message, String targetUrl, String icon, String bgClass) {
         Notification notif = Notification.builder()
                 .recipientUsername(recipient)
@@ -75,7 +77,18 @@ public class NotificationService {
         
         NotificationDTO dto = NotificationDTO.fromEntity(saved);
         if (sseNotificationService != null) {
-            sseNotificationService.sendNotificationToUser(recipient, dto);
+            // Chỉ đẩy thông báo SSE tới client SAU KHI transaction DB đã commit thành công
+            if (TransactionSynchronizationManager.isActualTransactionActive()
+                    && TransactionSynchronizationManager.isSynchronizationActive()) {
+                TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        sseNotificationService.sendNotificationToUser(recipient, dto);
+                    }
+                });
+            } else {
+                sseNotificationService.sendNotificationToUser(recipient, dto);
+            }
         }
 
         return dto;

@@ -1,0 +1,37 @@
+version: "3.9"
+
+services:
+  location-db:
+    image: postgres:16-alpine
+    container_name: location-db
+    environment:
+      POSTGRES_DB: location_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: location_password
+    ports:
+      - "5439:5432"
+    volumes:
+      - location_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d location_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  location-service:
+    build: .
+    container_name: location-service
+    depends_on:
+      location-db:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8087
+      DB_URL: jdbc:postgresql://location-db:5432/location_db
+      DB_USERNAME: postgres
+      DB_PASSWORD: location_password
+      LOCATION_AUTO_SEED: "true"
+    ports:
+      - "8087:8087"
+
+volumes:
+  location_pgdata:

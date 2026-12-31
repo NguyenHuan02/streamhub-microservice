@@ -18,5 +18,10 @@
         <module>product-management-service</module>
         <module>api-gateway</module>
         <module>notification-service</module>
+        <module>payment-service</module>
+        <module>job-service</module>
+        <module>finder-service</module>
+        <module>location-service</module>
+        <module>ai-service</module>
     </modules>
 </project>

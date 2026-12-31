@@ -1,0 +1,39 @@
+server:
+  port: 8086
+  servlet:
+    context-path: /api/v1
+  tomcat:
+    threads:
+      min-spare: 2
+      max: 20
+    max-connections: 150
+    accept-count: 30
+
+spring:
+  application:
+    name: finder-service
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+app:
+  finder:
+    base-dir: /Users/huannguyen/Documents/stay-manager-microservice/finder
+    max-log-lines: 10000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    root: INFO
+    com.ecomer.finderservice: INFO
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"

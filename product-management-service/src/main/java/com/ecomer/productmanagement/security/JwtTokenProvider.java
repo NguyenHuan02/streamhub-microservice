@@ -45,6 +45,55 @@ public class JwtTokenProvider {
         }
     }
 
+    public String extractSubRole(String token) {
+        try {
+            Claims claims = getAllClaimsFromToken(token).getPayload();
+            return claims.get("subRole", String.class);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public String extractOwnerAgent(String token) {
+        try {
+            Claims claims = getAllClaimsFromToken(token).getPayload();
+            return claims.get("ownerAgent", String.class);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public String extractAllowedActions(String token) {
+        try {
+            Claims claims = getAllClaimsFromToken(token).getPayload();
+            return claims.get("allowedActions", String.class);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public Long extractUserId(String token) {
+        try {
+            Claims claims = getAllClaimsFromToken(token).getPayload();
+            Object val = claims.get("userId");
+            if (val instanceof Number) return ((Number) val).longValue();
+            return null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public Long extractParentAgentId(String token) {
+        try {
+            Claims claims = getAllClaimsFromToken(token).getPayload();
+            Object val = claims.get("parentAgentId");
+            if (val instanceof Number) return ((Number) val).longValue();
+            return null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     public boolean isTokenValid(String token) {
         try {
             Jwts.parser()

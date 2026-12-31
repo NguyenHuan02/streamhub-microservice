@@ -1,1 +1,24 @@
 .aider*
+.DS_Store
+Thumbs.db
+
+# Maven / Java build artifacts
+**/target/
+*.jar
+*.war
+*.ear
+*.class
+
+# IDE & Editor
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Logs, runtime uploads & temporary exports
+*.log
+finder/logs/
+finder/uploads/
+SmartStay_ThongKe_TaiKhoan_DuLieu.xlsx

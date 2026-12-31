@@ -1,71 +1,124 @@
 services:
   postgres:
     image: postgres:15-alpine
-    container_name: streamhub-postgres
+    container_name: stay-postgres
+    mem_limit: 256m
+    mem_reservation: 64m
+    cpus: 0.5
     ports:
       - "5432:5432"
     environment:
-      POSTGRES_DB: streamhub_users
+      POSTGRES_DB: stay_users
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d streamhub_users"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U postgres -d stay_users"]
+      interval: 15s
       timeout: 5s
       retries: 5
 
   postgres-products:
     image: postgres:15-alpine
-    container_name: streamhub-postgres-videos
+    container_name: stay-postgres-products
+    mem_limit: 256m
+    mem_reservation: 64m
+    cpus: 0.5
     ports:
       - "5433:5432"
     environment:
-      POSTGRES_DB: streamhub_videos
+      POSTGRES_DB: stay_products
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     volumes:
       - postgres_products_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d streamhub_videos"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U postgres -d stay_products"]
+      interval: 15s
       timeout: 5s
       retries: 5
 
   postgres-notifications:
     image: postgres:15-alpine
-    container_name: streamhub-postgres-notifications
+    container_name: stay-postgres-notifications
+    mem_limit: 192m
+    mem_reservation: 48m
+    cpus: 0.35
     ports:
       - "5434:5432"
     environment:
-      POSTGRES_DB: streamhub_notifications
+      POSTGRES_DB: stay_notifications
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     volumes:
       - postgres_notifications_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d streamhub_notifications"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U postgres -d stay_notifications"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  postgres-payments:
+    image: postgres:15-alpine
+    container_name: stay-postgres-payments
+    mem_limit: 256m
+    mem_reservation: 64m
+    cpus: 0.5
+    ports:
+      - "5435:5432"
+    environment:
+      POSTGRES_DB: paymentdb
+      POSTGRES_USER: paymentuser
+      POSTGRES_PASSWORD: paymentpassword
+    volumes:
+      - postgres_payments_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U paymentuser -d paymentdb"]
+      interval: 15s
       timeout: 5s
       retries: 5
 
   redis:
     image: redis:7-alpine
-    container_name: streamhub-redis
+    container_name: stay-redis
+    command: ["redis-server", "--maxmemory", "96mb", "--maxmemory-policy", "allkeys-lru"]
+    mem_limit: 128m
+    mem_reservation: 32m
+    cpus: 0.25
     ports:
       - "6379:6379"
     volumes:
       - redis_data:/var/lib/redis
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  redis-payments:
+    image: redis:7-alpine
+    container_name: stay-redis-payments
+    command: ["redis-server", "--maxmemory", "96mb", "--maxmemory-policy", "allkeys-lru"]
+    mem_limit: 128m
+    mem_reservation: 32m
+    cpus: 0.25
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis_payments_data:/var/lib/redis
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 15s
       timeout: 5s
       retries: 5
 
   rabbitmq:
     image: rabbitmq:3-management-alpine
-    container_name: streamhub-rabbitmq
+    container_name: stay-rabbitmq
+    mem_limit: 384m
+    mem_reservation: 128m
+    cpus: 0.5
     ports:
       - "5672:5672"
       - "15672:15672" # Web UI Management Console
@@ -76,7 +129,27 @@ services:
       - rabbitmq_data:/var/lib/rabbitmq
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
-      interval: 15s
+      interval: 20s
+      timeout: 10s
+      retries: 5
+
+  rabbitmq-payments:
+    image: rabbitmq:3-management-alpine
+    container_name: stay-rabbitmq-payments
+    mem_limit: 384m
+    mem_reservation: 128m
+    cpus: 0.5
+    ports:
+      - "5673:5672"
+      - "15673:15672" # Payment RabbitMQ Web UI Management Console
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - rabbitmq_payments_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 20s
       timeout: 10s
       retries: 5
 
@@ -84,5 +157,8 @@ volumes:
   postgres_data:
   postgres_products_data:
   postgres_notifications_data:
+  postgres_payments_data:
   redis_data:
-  rabbitmq_data: 
+  redis_payments_data:
+  rabbitmq_data:
+  rabbitmq_payments_data:

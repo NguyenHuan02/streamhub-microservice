@@ -51,10 +51,15 @@ public class NotificationEventListener {
                     handleVideoLiked(event);
                     break;
                 case "AGENT_UPGRADE_APPROVED":
+                case "HOST_REQUEST_APPROVED":
                     handleAgentUpgradeApproved(event);
                     break;
                 case "AGENT_UPGRADE_REJECTED":
+                case "HOST_REQUEST_REJECTED":
                     handleAgentUpgradeRejected(event);
+                    break;
+                case "HOST_REQUEST_CREATED":
+                    handleHostRequestCreated(event);
                     break;
                 case "USER_UPDATED":
                     handleUserUpdated(event);
@@ -242,6 +247,32 @@ public class NotificationEventListener {
     }
 
     /**
+     * Handles event when a new host onboarding request is created.
+     */
+     private void handleHostRequestCreated(Map<String, Object> event) {
+        String ownerName = (String) event.get("ownerName");
+        String propertyName = (String) event.get("propertyName");
+        String city = (String) event.get("city");
+        String username = (String) event.get("username");
+
+        String displayProp = propertyName != null ? propertyName : "Cơ sở lưu trú mới";
+        String displayOwner = ownerName != null ? ownerName : (username != null ? username : "Đối tác mới");
+        String displayCity = city != null ? " (" + city + ")" : "";
+
+        notificationService.createNotification(
+                "admin",
+                displayOwner,
+                "HOST_REQUEST",
+                "🏨 Đơn Đăng Ký Cơ Sở Mới",
+                "\"" + displayProp + "\"" + displayCity + " — Chủ: " + displayOwner + " — đang chờ duyệt lên sàn.",
+                "/super-admin?tab=REQUESTS",
+                "fas fa-hotel text-amber-500",
+                "bg-amber-500 bg-opacity-20"
+        );
+        log.info("Dispatched notification to admin for new host onboarding: {}", displayProp);
+    }
+
+    /**
      * Handles event when user profile is updated (account locked or role downgraded).
      */
     private void handleUserUpdated(Map<String, Object> event) {
@@ -271,19 +302,7 @@ public class NotificationEventListener {
                     "bg-danger bg-opacity-20"
             );
         } 
-        // Case 2: Role downgraded from AGENT to USER
-        else if ("USER".equalsIgnoreCase(role)) {
-            notificationService.createNotification(
-                    recipient,
-                    "System Admin",
-                    "ROLE_DOWNGRADED",
-                    "⚠️ Quyền hạn tài khoản của bạn đã thay đổi",
-                    "Hệ thống đã cập nhật và hạn chế quyền AGENT Creator của tài khoản này về USER thường. Vui lòng đăng nhập lại để cập nhật.",
-                    null,
-                    "fas fa-exclamation-triangle text-danger",
-                    "bg-danger bg-opacity-20"
-            );
-        }
+
     }
 
     /**

@@ -41,4 +41,5 @@ public class NotificationDTO {
                 .createdAt(entity.getCreatedAt())
                 .build();
     }
+
 }

@@ -9,13 +9,24 @@ spring:
 
   cloud:
     gateway:
+      httpclient:
+        connect-timeout: 3000
+        response-timeout: 15s
+        pool:
+          type: ELASTIC
+          max-connections: 300
+          max-idle-time: 20s
+          acquire-timeout: 5000
       default-filters:
-        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_UNIQUE
+        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_FIRST
       globalcors:
         add-to-simple-url-handler-mapping: true
         cors-configurations:
           '[/**]':
-            allowedOriginPatterns: "*"
+            allowedOriginPatterns:
+              - "http://localhost:*"
+              - "http://127.0.0.1:*"
+              - "https://*.staymanager.*"
             allowedMethods:
               - GET
               - POST
@@ -25,26 +36,105 @@ spring:
               - PATCH
               - HEAD
             allowedHeaders: "*"
-            exposedHeaders: "Authorization,Content-Type,Accept,X-Requested-With"
+            exposedHeaders: "Authorization,Content-Type,Accept,X-Requested-With,X-Username,X-User-Id"
             allowCredentials: true
       routes:
         - id: user-management-service
           uri: http://localhost:8081
           predicates:
-            - Path=/api/v1/auth/**, /api/v1/users/**
+            - Path=/api/v1/auth/**, /api/v1/users/**, /api/v1/agent-rbac/**, /api/v1/platform-rbac/**, /api/v1/permissions/**, /user-service/v3/api-docs/**
+          filters:
+            - RewritePath=/user-service/v3/api-docs(?<segment>.*), /api/v1/v3/api-docs${segment}
+
+        - id: ai-service
+          uri: http://localhost:8088
+          predicates:
+            - Path=/api/v1/stay-manager/ai-concierge/**, /api/v1/ai/**
+          metadata:
+            response-timeout: 60000
+            connect-timeout: 5000
+
+        - id: support-service-sse
+          uri: http://localhost:8089
+          predicates:
+            - Path=/api/v1/support/stream
+          metadata:
+            response-timeout: -1
+            connect-timeout: 5000
+
+        - id: support-service
+          uri: http://localhost:8089
+          predicates:
+            - Path=/api/v1/support/**
+          metadata:
+            response-timeout: 60000
+            connect-timeout: 5000
+
+        - id: blog-service
+          uri: http://localhost:8090
+          predicates:
+            - Path=/api/v1/blog/**
+          metadata:
+            response-timeout: 60000
+            connect-timeout: 5000
+
         - id: product-management-service
           uri: http://localhost:8082
           predicates:
-            - Path=/api/v1/videos/**, /api/v1/categories/**
+            - Path=/api/v1/stay-manager/**, /api/v1/marketplace-listings/**, /api/v1/media/**, /product-service/v3/api-docs/**
+          filters:
+            - RewritePath=/product-service/v3/api-docs(?<segment>.*), /api/v1/v3/api-docs${segment}
+
         - id: notification-service
           uri: http://localhost:8083
           predicates:
-            - Path=/api/v1/notifications/**
+            - Path=/api/v1/notifications/**, /notification-service/v3/api-docs/**
+          filters:
+            - RewritePath=/notification-service/v3/api-docs(?<segment>.*), /api/v1/v3/api-docs${segment}
+
+        - id: job-service
+          uri: http://localhost:8085
+          predicates:
+            - Path=/api/v1/jobs/**
+
+        - id: payment-service
+          uri: http://localhost:8084
+          predicates:
+            - Path=/api/v1/payments/**, /api/v1/finance/**, /payment-service/v3/api-docs/**
+          filters:
+            - RewritePath=/payment-service/v3/api-docs(?<segment>.*), /api/v1/v3/api-docs${segment}
+
+        - id: finder-service
+          uri: http://localhost:8086
+          predicates:
+            - Path=/api/v1/finder/**, /finder-service/v3/api-docs/**
+          filters:
+            - RewritePath=/finder-service/v3/api-docs(?<segment>.*), /api/v1/v3/api-docs${segment}
+
+        - id: location-service
+          uri: http://localhost:8087
+          predicates:
+            - Path=/api/v1/locations/**, /location-service/v3/api-docs/**
+          filters:
+            - RewritePath=/location-service/v3/api-docs(?<segment>.*), /api/v1/v3/api-docs${segment}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: 1. User Management Service (8081)
+        url: /user-service/v3/api-docs
+      - name: 2. Product & Stay Management Service (8082)
+        url: /product-service/v3/api-docs
+      - name: 3. Notification Service (8083)
+        url: /notification-service/v3/api-docs
+      - name: 4. Location & Postal Code Service (8087)
+        url: /location-service/v3/api-docs
 
 logging:
   level:
     root: INFO
-    org.springframework.cloud.gateway: DEBUG
+    org.springframework.cloud.gateway: INFO
   pattern:
     console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
 
@@ -52,7 +142,27 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,gateway
+        include: health,info,gateway,metrics
   endpoint:
     health:
       show-details: always
+
+jwt:
+  secret: ${JWT_SECRET:your-secret-key-change-this-in-production-environment-please-use-at-least-32-characters}
+
+app:
+  security:
+    anti-debug:
+      enabled: false
+      block-shortcuts: false
+      disable-console: false
+      freeze-debugger: false
+      debugger-interval-ms: 2000
+
+# User service URL for loading endpoint permission map & live RBAC snapshot
+user-service:
+  url: ${USER_SERVICE_URL:http://localhost:8081}
+
+rbac:
+  default-deny: ${RBAC_DEFAULT_DENY:true}
+  internal-secret: ${RBAC_INTERNAL_SECRET:${JWT_SECRET:your-secret-key-change-this-in-production-environment-please-use-at-least-32-characters}}

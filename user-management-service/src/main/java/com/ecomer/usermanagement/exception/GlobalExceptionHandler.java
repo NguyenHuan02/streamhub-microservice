@@ -61,9 +61,12 @@ public class GlobalExceptionHandler {
     })
     public ResponseEntity<ErrorResponse> handleAccountStatusException(
             Exception ex, WebRequest request) {
+        String resolvedMessage = (ex.getMessage() != null && !ex.getMessage().isBlank())
+                ? ex.getMessage()
+                : "Tài khoản của bạn đã bị khóa, vui lòng liên hệ tới Admin.";
         ErrorResponse errorResponse = ErrorResponse.builder()
                 .status(HttpStatus.FORBIDDEN.value())
-                .message("Tài khoản bạn đã bị khoá vui lòng liên hệ admin để mở hoặc tổng đài 0934436572 để mở")
+                .message(resolvedMessage)
                 .timestamp(LocalDateTime.now())
                 .path(request.getDescription(false).replace("uri=", ""))
                 .build();
@@ -99,6 +102,18 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(org.springframework.web.HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleMethodNotSupported(
+            org.springframework.web.HttpRequestMethodNotSupportedException ex, WebRequest request) {
+        ErrorResponse errorResponse = ErrorResponse.builder()
+                .status(HttpStatus.METHOD_NOT_ALLOWED.value())
+                .message("Phương thức HTTP '" + ex.getMethod() + "' không được hỗ trợ cho endpoint này. Vui lòng sử dụng phương thức phù hợp (ví dụ: POST).")
+                .timestamp(LocalDateTime.now())
+                .path(request.getDescription(false).replace("uri=", ""))
+                .build();
+        return new ResponseEntity<>(errorResponse, HttpStatus.METHOD_NOT_ALLOWED);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGlobalException(
             Exception ex, WebRequest request) {
@@ -121,5 +136,48 @@ public class GlobalExceptionHandler {
         private LocalDateTime timestamp;
         private String path;
         private Map<String, String> errors;
+
+        public static ErrorResponseBuilder builder() {
+            return new ErrorResponseBuilder();
+        }
+
+        public static class ErrorResponseBuilder {
+            private int status;
+            private String message;
+            private LocalDateTime timestamp;
+            private String path;
+            private Map<String, String> errors;
+
+            public ErrorResponseBuilder status(int status) { this.status = status; return this; }
+            public ErrorResponseBuilder message(String message) { this.message = message; return this; }
+            public ErrorResponseBuilder timestamp(LocalDateTime timestamp) { this.timestamp = timestamp; return this; }
+            public ErrorResponseBuilder path(String path) { this.path = path; return this; }
+            public ErrorResponseBuilder errors(Map<String, String> errors) { this.errors = errors; return this; }
+
+            public ErrorResponse build() {
+                ErrorResponse r = new ErrorResponse();
+                r.status = this.status;
+                r.message = this.message;
+                r.timestamp = this.timestamp;
+                r.path = this.path;
+                r.errors = this.errors;
+                return r;
+            }
+        }
+
+        public int getStatus() { return status; }
+        public void setStatus(int status) { this.status = status; }
+
+        public String getMessage() { return message; }
+        public void setMessage(String message) { this.message = message; }
+
+        public LocalDateTime getTimestamp() { return timestamp; }
+        public void setTimestamp(LocalDateTime timestamp) { this.timestamp = timestamp; }
+
+        public String getPath() { return path; }
+        public void setPath(String path) { this.path = path; }
+
+        public Map<String, String> getErrors() { return errors; }
+        public void setErrors(Map<String, String> errors) { this.errors = errors; }
     }
 }

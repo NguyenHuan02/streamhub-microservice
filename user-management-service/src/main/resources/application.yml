@@ -5,10 +5,20 @@ spring:
     active: dev
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/streamhub_users
+    url: jdbc:postgresql://localhost:5432/stay_users
     username: postgres
     password: postgres
     driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 6
+      minimum-idle: 1
+      idle-timeout: 120000
+      max-lifetime: 600000
+
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
 
   jpa:
     hibernate:
@@ -45,18 +55,24 @@ server:
   port: 8081
   servlet:
     context-path: /api/v1
+  tomcat:
+    threads:
+      min-spare: 2
+      max: 40
+    max-connections: 300
+    accept-count: 50
 
 logging:
   level:
     root: INFO
-    com.ecomer: DEBUG
+    com.ecomer: INFO
   pattern:
     console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
 
 jwt:
-  secret: your-secret-key-change-this-in-production-environment-please-use-at-least-32-characters
-  expiration: 604800000 # 7 days in ms
-  refresh-expiration: 2592000000 # 30 days in ms
+  secret: ${JWT_SECRET:your-secret-key-change-this-in-production-environment-please-use-at-least-32-characters}
+  expiration: 86400000 # 24 hours for access token (86,400,000 ms)
+  refresh-expiration: 604800000 # 7 days in ms (604,800,000 ms)
 
 management:
   endpoints:
@@ -66,3 +82,13 @@ management:
   endpoint:
     health:
       show-details: always
+
+rbac:
+  internal-secret: ${RBAC_INTERNAL_SECRET:${JWT_SECRET:your-secret-key-change-this-in-production-environment-please-use-at-least-32-characters}}
+  sync:
+    targets: ${RBAC_SYNC_TARGETS:http://localhost:8080/api/v1/internal/rbac/refresh,http://localhost:8082/api/v1/internal/rbac/refresh}
+
+app:
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:628616512578-m15pnu83pstom8j0rsi7j7vba9d62rj5.apps.googleusercontent.com}
+    allow-dev-mode: ${GOOGLE_ALLOW_DEV_MODE:false}

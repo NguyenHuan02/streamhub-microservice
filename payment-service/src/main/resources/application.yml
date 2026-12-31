@@ -1,0 +1,70 @@
+server:
+  port: 8084
+  netty:
+    connection-timeout: 2s
+    idle-timeout: 10s
+
+spring:
+  application:
+    name: payment-service
+
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+
+  # R2DBC Reactive Database Settings
+  r2dbc:
+    url: r2dbc:postgresql://localhost:5432/postgres
+    username: postgres
+    password: postgres
+    pool:
+      initial-size: 2
+      max-size: 10
+      max-idle-time: 10m
+      acquire-retry: 3
+
+  # Reactive Redis Configuration
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 12
+          max-idle: 6
+          min-idle: 1
+
+  # RabbitMQ Configuration
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+    listener:
+      simple:
+        concurrency: 1
+        max-concurrency: 4
+        prefetch: 10
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+
+logging:
+  level:
+    root: INFO
+    com.streamhub.payment: INFO
+    org.springframework: WARN
+
+jwt:
+  secret: ${JWT_SECRET:your-secret-key-change-this-in-production-environment-please-use-at-least-32-characters}
+
+payment:
+  async:
+    enabled: true
+  rabbitmq:
+    enabled: true

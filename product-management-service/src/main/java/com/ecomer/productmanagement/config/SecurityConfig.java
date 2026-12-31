@@ -2,11 +2,10 @@ package com.ecomer.productmanagement.config;
 
 import com.ecomer.productmanagement.security.JwtAuthenticationEntryPoint;
 import com.ecomer.productmanagement.security.JwtAuthenticationFilter;
+import com.ecomer.productmanagement.security.RbacAuthorizationFilter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -18,16 +17,27 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.Arrays;
 
+/**
+ * SecurityConfig for product-management-service.
+ * All endpoint authorization (public vs authenticated vs action-level RBAC) is enforced
+ * 100% dynamically from DB by API Gateway + RbacAuthorizationFilter (zero hardcoded @PreAuthorize or URL rules).
+ */
 @Configuration
 @EnableWebSecurity
-@EnableMethodSecurity(securedEnabled = true, jsr250Enabled = true)
 public class SecurityConfig {
 
     @Autowired
     private JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
 
-    @Autowired
-    private JwtAuthenticationFilter jwtAuthenticationFilter;
+    @Bean
+    public JwtAuthenticationFilter jwtAuthenticationFilter() {
+        return new JwtAuthenticationFilter();
+    }
+
+    @Bean
+    public RbacAuthorizationFilter rbacAuthorizationFilter() {
+        return new RbacAuthorizationFilter();
+    }
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
@@ -50,19 +60,15 @@ public class SecurityConfig {
                 .exceptionHandling(exception -> exception.authenticationEntryPoint(jwtAuthenticationEntryPoint))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authz -> authz
-                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/actuator/**", "/health").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/videos/**", "/categories/**").permitAll()
-                        .requestMatchers(HttpMethod.PATCH, "/videos/**").permitAll()
-                        .requestMatchers("/videos/thumbnails/**", "/videos/stream/**").permitAll()
-                        .requestMatchers("/videos/thumbnails/upload", "/videos/upload").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/videos/**", "/categories/**").permitAll()
-                        .requestMatchers(HttpMethod.PUT, "/videos/**", "/categories/**").permitAll()
-                        .requestMatchers(HttpMethod.DELETE, "/videos/**", "/categories/**").permitAll()
-                        .anyRequest().authenticated()
+                        // Authorization is strictly enforced by RbacAuthorizationFilter from live DB rules
+                        // (so toggling is_public or required_action in DB works dynamically with zero restarts)
+                        .anyRequest().permitAll()
                 );
 
-        http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+        // 1. Verify HMAC Gateway headers or JWT -> populate SecurityContext
+        http.addFilterBefore(jwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class);
+        // 2. Enforce 100% DB-driven RBAC (public / 401 / 403 / allow)
+        http.addFilterAfter(rbacAuthorizationFilter(), JwtAuthenticationFilter.class);
 
         return http.build();
     }

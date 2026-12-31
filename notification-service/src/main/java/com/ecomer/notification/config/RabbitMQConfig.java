@@ -59,27 +59,13 @@ public class RabbitMQConfig {
     }
 
     @Bean
+    public Binding hostRequestBinding(Queue notificationQueue, TopicExchange userExchange) {
+        return BindingBuilder.bind(notificationQueue).to(userExchange).with("notification.host.request");
+    }
+
+    @Bean
     public Binding userUpdatedBinding(Queue notificationQueue, TopicExchange userExchange) {
         return BindingBuilder.bind(notificationQueue).to(userExchange).with("user.updated");
     }
 
-    @Bean
-    public Binding videoUploadedBinding(Queue notificationQueue, TopicExchange productExchange) {
-        return BindingBuilder.bind(notificationQueue).to(productExchange).with("video.uploaded");
-    }
-
-    @Bean
-    public Binding videoCommentedBinding(Queue notificationQueue, TopicExchange productExchange) {
-        return BindingBuilder.bind(notificationQueue).to(productExchange).with("video.commented");
-    }
-
-    @Bean
-    public Binding commentRepliedBinding(Queue notificationQueue, TopicExchange productExchange) {
-        return BindingBuilder.bind(notificationQueue).to(productExchange).with("comment.replied");
-    }
-
-    @Bean
-    public Binding videoLikedBinding(Queue notificationQueue, TopicExchange productExchange) {
-        return BindingBuilder.bind(notificationQueue).to(productExchange).with("video.liked");
-    }
 }

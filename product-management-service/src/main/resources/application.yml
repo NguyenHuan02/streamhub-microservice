@@ -11,10 +11,20 @@ spring:
       max-request-size: 500MB
 
   datasource:
-    url: jdbc:postgresql://localhost:5433/streamhub_videos
+    url: jdbc:postgresql://localhost:5432/postgres
     username: postgres
     password: postgres
     driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      idle-timeout: 120000
+      max-lifetime: 600000
+
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
 
   jpa:
     hibernate:
@@ -31,19 +41,41 @@ spring:
     open-in-view: false
 
 app:
-  upload-dir: /Users/huannguyen/Documents/ecomer-microservice/finder/uploads
+  upload-dir: /Users/huannguyen/Documents/stay-manager-microservice/finder/uploads
 
 server:
   port: 8082
   servlet:
     context-path: /api/v1
+  tomcat:
+    threads:
+      min-spare: 4
+      max: 60
+    max-connections: 400
+    accept-count: 100
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
 
 logging:
   level:
     root: INFO
-    com.ecomer: DEBUG
+    com.ecomer: INFO
   pattern:
     console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
 
 jwt:
-  secret: your-secret-key-change-this-in-production-environment-please-use-at-least-32-characters
+  secret: ${JWT_SECRET:your-secret-key-change-this-in-production-environment-please-use-at-least-32-characters}
+
+user-service:
+  url: ${USER_SERVICE_URL:http://localhost:8081}
+
+rbac:
+  default-deny: ${RBAC_DEFAULT_DENY:true}
+  internal-secret: ${RBAC_INTERNAL_SECRET:${JWT_SECRET:your-secret-key-change-this-in-production-environment-please-use-at-least-32-characters}}
