@@ -1,8 +1,43 @@
 # HƯỚNG DẪN SỬ DỤNG & TÍNH NĂNG CHI TIẾT TỪNG MODULE — AGENT PORTAL (SMARTSTAY)
 
-**Phiên bản:** 3.0 (Bản chuẩn Vận hành Doanh nghiệp — SOP)  
+**Phiên bản:** 4.0 (Bản chuẩn Vận hành Doanh nghiệp — SOP cập nhật 31/12/2026)  
 **Đối tượng sử dụng:** Chủ cơ sở lưu trú (`AGENT_ADMIN`), Quản lý cơ sở, Lễ tân, Nhân viên Buồng phòng / Kỹ thuật, Kế toán cơ sở  
 **Đường dẫn truy cập:** `/smart-stay-enterprise/agent/:propertySlug/:tab` (hoặc `/agent`, `/smartstay/agent`)
+
+### Bản đồ Sơ đồ Vận hành 14 Module Agent Portal & Tài chính Đối tác
+
+```mermaid
+flowchart TB
+    classDef host fill:#eef2ff,stroke:#4f46e5,color:#1e1b4b,stroke-width:1.5px
+    classDef ops fill:#f8fafc,stroke:#475569,color:#0f172a,stroke-width:1.2px
+    classDef fin fill:#ecfdf5,stroke:#059669,color:#064e3b,stroke-width:1.5px
+
+    H["Chủ cơ sở (HOST) & Nhân viên (STAFF theo RBAC)"]:::host
+
+    subgraph G1["1. Thiết lập & Kinh doanh OTA"]
+        M1["M1: Thống kê Kinh doanh"]:::ops
+        M2["M2–M3: Hạng phòng (cờ VAT) & Phòng vật lý (Import Excel)"]:::ops
+        M4["M4 & M11: Đăng bán OTA, Đẩy Top, Giá động & Voucher"]:::ops
+    end
+
+    subgraph G2["2. Vận hành Lễ tân & Lưu trú hằng ngày"]
+        M5["M5: Lễ tân Check-in / Check-out (Online vs Offline)"]:::ops
+        M6["M6–M7: CRM Khai báo Công an & Minibar/Dịch vụ"]:::ops
+        M8["M8–M9: Buồng phòng/Bảo trì tách lịch sử & Hợp đồng 3 bước"]:::ops
+    end
+
+    subgraph G3["3. Trung tâm Tài chính Đối tác & Quản trị"]
+        M10["M10: Ví SSW-H · Tự rút Ngân hàng tức thì · Sao kê & Biên lai"]:::fin
+        M11["Gói Thuê bao KS (Free/Basic/Standard/Pro) + Auto-Renew"]:::fin
+        M13["M12–M14: Đánh giá khách · Nhân sự RBAC · Tự động hóa cơ sở"]:::ops
+    end
+
+    H --> G1
+    H --> G2
+    H --> G3
+```
+
+> Xem thêm 12 sơ đồ chi tiết luồng Check-out Online/Offline, Ví điện tử và Gói thuê bao tại [`08_SO_DO_KIEN_TRUC_VA_LUONG_HE_THONG_TRUC_QUAN.md`](08_SO_DO_KIEN_TRUC_VA_LUONG_HE_THONG_TRUC_QUAN.md).
 
 ---
 

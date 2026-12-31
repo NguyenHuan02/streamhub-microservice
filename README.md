@@ -52,6 +52,7 @@ Toàn bộ tài liệu phân tích nghiệp vụ v4.0 nằm trong thư mục [`f
 - [`05_LUONG_NGHIEP_VU_END_TO_END_VA_QUY_TAC_HE_THONG.md`](finder/documents/05_LUONG_NGHIEP_VU_END_TO_END_VA_QUY_TAC_HE_THONG.md) — Luồng End-to-End & 43 Quy tắc Nghiệp vụ (BR-01 → BR-43)
 - [`06_HUONG_DAN_SU_DUNG_AGENT_PORTAL_CHI_TIET.md`](finder/documents/06_HUONG_DAN_SU_DUNG_AGENT_PORTAL_CHI_TIET.md) — Hướng dẫn sử dụng Agent Portal
 - [`07_USE_CASE_VA_BIEU_DO_HOAT_DONG_HE_THONG.md`](finder/documents/07_USE_CASE_VA_BIEU_DO_HOAT_DONG_HE_THONG.md) — **38 Use Case chi tiết, Sơ đồ Use Case, Sequence Diagram, Dòng tiền & State Machine thực tế**
+- [`08_SO_DO_KIEN_TRUC_VA_LUONG_HE_THONG_TRUC_QUAN.md`](finder/documents/08_SO_DO_KIEN_TRUC_VA_LUONG_HE_THONG_TRUC_QUAN.md) — **Bộ 12 Sơ đồ Kiến trúc 3 tầng, ER Database, Dòng tiền & Quy trình Trực quan chuyên nghiệp**
 
 ### Sơ đồ Use Case & Dòng tiền Hoạt động Thực tế
 

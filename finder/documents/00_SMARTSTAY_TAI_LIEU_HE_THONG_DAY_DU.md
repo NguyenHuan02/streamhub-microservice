@@ -14,6 +14,7 @@
 4. **Phần 4 — Phân hệ Admin (Quản trị Sàn) & Business:** Hệ thống phân quyền RBAC 7 Vai trò (2 cấp `VIEW` chỉ xem / `FULL` toàn quyền) & trọn bộ 18 Module Quản trị Sàn (Thống kê, Tài khoản, Đối tác Host, Duyệt hồ sơ đối tác, Kiểm duyệt khách sạn, Booking, Tài chính/Hoa hồng/Thuế Full-screen/Payout, Khuyến mãi & VIP động, CSKH Realtime & Hoàn tiền Online, CMS Banner 5 vị trí, Đánh giá, Địa danh, AI Engine Ollama/Gemini, Batch Job & Fleet Resource Governor, Ma trận RBAC, Audit Log phân trang, Cài đặt sàn, Admin Finder).
 5. **Phần 5 — Các Luồng Nghiệp vụ Xuyên suốt (End-to-End) & 43 Quy tắc Hệ thống (BR-01 → BR-43).**
 6. **Phần 7 — Đặc tả 38 Use Case chi tiết & Sơ đồ Hoạt động Thực tế ([`07_USE_CASE_VA_BIEU_DO_HOAT_DONG_HE_THONG.md`](07_USE_CASE_VA_BIEU_DO_HOAT_DONG_HE_THONG.md)):** Sơ đồ Use Case theo Tác nhân, Sequence Diagram Đặt phòng/VAT, Check-out Online/Offline, Rút Ví Host, Phê duyệt 2 cấp, Auto-Job 18:00 & Ăn chia No-Show sau VAT (0% HH), Dòng tiền & Máy trạng thái.
+7. **Phần 8 — Bộ 12 Sơ đồ Kiến trúc & Luồng Hoạt động Trực quan ([`08_SO_DO_KIEN_TRUC_VA_LUONG_HE_THONG_TRUC_QUAN.md`](08_SO_DO_KIEN_TRUC_VA_LUONG_HE_THONG_TRUC_QUAN.md)):** Kiến trúc 3 tầng, ER Diagram Database, User Journey, Logic VAT, Check-out Online/Offline, Dòng tiền 3 Quỹ Sàn, Auto-Job 18:00, Thu nợ 2 ngày, Duyệt 2 cấp vs Tự rút Ví, Gói SaaS Auto-Renew, Fleet RAM Safe-Mode và RBAC/CSKH SSE.
 
 ### Sơ đồ Use Case Tổng thể Hệ thống SmartStay v4.0
 
