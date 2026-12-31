@@ -1,6 +1,20 @@
 # PHẦN 5: CÁC LUỒNG NGHIỆP VỤ XUYÊN SUỐT (END-TO-END) & QUY TẮC HỆ THỐNG
 
-**Phạm vi:** Mô tả trọn vẹn **12 Luồng nghiệp vụ liên phân hệ (User ↔ Agent ↔ Admin)** và **Bảng 43 Quy tắc Nghiệp vụ Chuẩn (BR-01 đến BR-43)** đóng vai trò nguồn tham chiếu duy nhất (Single Source of Truth) cho phát triển, kiểm thử và vận hành SmartStay (Phiên bản 4.0 — 31/12/2026).
+**Phạm vi:** Mô tả trọn vẹn **12 Luồng nghiệp vụ liên phân hệ (User ↔ Agent ↔ Admin)**, **Sơ đồ Dòng tiền & Trạng thái Thực tế** và **Bảng 43 Quy tắc Nghiệp vụ Chuẩn (BR-01 đến BR-43)** đóng vai trò nguồn tham chiếu duy nhất (Single Source of Truth) cho phát triển, kiểm thử và vận hành SmartStay (Phiên bản 4.0 — 31/12/2026).
+
+### Sơ đồ Dòng tiền & Luồng Tự động hóa Thực tế (End-to-End Money Flow)
+
+```mermaid
+flowchart LR
+    U["Khách hàng\n(Online Payment)"] -->|"+100% Hóa đơn"| PB["Quỹ Ngân hàng Sàn\nSSW-PLATFORM-1010"]
+    PB -->|"Thu hộ Nhà nước"| VAT["Dự phòng Thuế VAT (8%)"]
+    PB -->|"Check-in: Hoa hồng 5%\nNo-Show: 60% sau VAT (0% HH)\nGói SaaS / Đẩy Top / VIP"| REV["Doanh thu Thuần Sàn"]
+    PB -->|"Auto-Job 18:00\nCheck-in: 100% sau VAT & HH\nNo-Show: 40% sau VAT (0% HH)"| HW["Ví Điện tử Host\nSSW-H..."]
+    HW -->|"Host tự rút tức thì\n(Không cần sàn duyệt)"| HB["Ngân hàng của Host"]
+    HW -->|"Auto-Job cuối tháng\nTrừ nợ Offline / Auto-Renew"| REV
+```
+
+> Xem đầy đủ 38 Use Case, Sequence Diagram và State Machine tại [`07_USE_CASE_VA_BIEU_DO_HOAT_DONG_HE_THONG.md`](07_USE_CASE_VA_BIEU_DO_HOAT_DONG_HE_THONG.md).
 
 ---
 

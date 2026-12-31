@@ -1,6 +1,41 @@
 # PHẦN 4: PHÂN HỆ ADMIN (QUẢN TRỊ SÀN SMARTSTAY) & CHI TIẾT NGHIỆP VỤ
 
-**Phạm vi:** Toàn bộ Cổng Điều hành Sàn SmartStay (`/admin/**`, `/admin/finder`) gồm **Hệ thống Phân quyền RBAC 7 Vai trò (2 cấp VIEW/FULL)** và **18 Module Quản trị Toàn Sàn** bao phủ từ người dùng, đối tác, khách sạn, booking, tài chính/thuế, VIP/campaign, CSKH realtime, CMS banner, AI Engine, Batch Job đến quản trị file/log hạ tầng.
+**Phạm vi:** Toàn bộ Cổng Điều hành Sàn SmartStay (`/admin/**`, `/admin/finder`) gồm **Hệ thống Phân quyền RBAC 7 Vai trò (2 cấp VIEW/FULL)** và **18 Module Quản trị Toàn Sàn** (trong đó **Tài chính**, **Job Service** và **Cấu hình Sàn** đều áp dụng kiến trúc **Hub-and-Spoke Box Grid** đồng nhất).
+
+### Sơ đồ Use Case Phân hệ Admin (`UC-AD01` → `UC-AD12`)
+
+```mermaid
+flowchart LR
+    ADM["Quản trị Sàn (7 RBAC Roles: VIEW / FULL)"]
+
+    subgraph SG_OPS["Vận hành & Thị trường"]
+        AD1["UC-AD01..AD03: Analytics Đăng ký/Truy cập, Tài khoản/Host, Duyệt Đối tác, Đơn đặt phòng"]
+        AD2["UC-AD12: CSKH Hoàn tiền Online, CMS Banner 5 vị trí, Blog, VIP động, RBAC & Audit Log"]
+    end
+
+    subgraph SG_TREASURY["Tài chính & Kế toán Sàn (Hub)"]
+        AD3["UC-AD04: Sao kê Ngân hàng Sàn SSW-PLATFORM-1010 & Biên lai tối giản"]
+        AD4["UC-AD05: Quyết toán hàng loạt (Multi-Host Picker) & Phê duyệt 2 cấp"]
+        AD5["UC-AD06..AD07: Ăn chia No-Show sau VAT (0% HH), Ví từng Host & Thu nợ tiền mặt"]
+        AD6["UC-AD08..AD09: Ma trận Phí/Thuế ON-OFF, Gói SaaS KS, Kế toán kép & Đối soát 3 chiều"]
+    end
+
+    subgraph SG_INFRA["Cấu hình & Hạ tầng (Hub)"]
+        AD7["UC-AD10: Trung tâm Cấu hình Sàn & Phí Nền tảng (9 Box tập trung)"]
+        AD8["UC-AD11: Job Service & Điều tiết RAM Cụm 8 Microservices (5 Box)"]
+    end
+
+    ADM --> AD1
+    ADM --> AD2
+    ADM --> AD3
+    ADM --> AD4
+    ADM --> AD5
+    ADM --> AD6
+    ADM --> AD7
+    ADM --> AD8
+```
+
+> Xem đặc tả chi tiết từng Use Case & sơ đồ tuần tự tại [`07_USE_CASE_VA_BIEU_DO_HOAT_DONG_HE_THONG.md`](07_USE_CASE_VA_BIEU_DO_HOAT_DONG_HE_THONG.md).
 
 ---
 

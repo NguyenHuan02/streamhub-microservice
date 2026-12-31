@@ -12,7 +12,21 @@
 2. **Phần 2 — Phân hệ User (Khách hàng / Storefront) & Business:** Trang chủ, CMS Banner 5 vị trí, Thuật toán SmartTrend v2.0 & SmartRank v3.0, Trang Tìm kiếm SearchBoost & Bảo toàn Filter/Sort, Đặt phòng & Thanh toán 100% Online, 9 Tab User Hub, Hệ thống VIP & Fast-Track Pass động, Ví Voucher, CSKH Realtime & Trợ lý AI Smart Navigation.
 3. **Phần 3 — Phân hệ Agent (Chủ sở hữu & Nhân viên) & Business:** Đa cơ sở Multi-Property & 14 Module vận hành PMS/OTA (Thống kê, Hạng phòng, Phòng vật lý & Import Excel, Đăng bán & Đẩy Top OTA 2 hình thức, Lễ tân/Hóa đơn, CRM & Khai báo Công an, Minibar/Dịch vụ, Buồng phòng & Bảo trì tách lịch sử, Hợp đồng thuê dài hạn 3 bước ký điện tử, Sổ quỹ & Quyết toán, Giá động & Voucher, Đánh giá, Nhân sự & RBAC nội bộ, Tự động hóa cơ sở).
 4. **Phần 4 — Phân hệ Admin (Quản trị Sàn) & Business:** Hệ thống phân quyền RBAC 7 Vai trò (2 cấp `VIEW` chỉ xem / `FULL` toàn quyền) & trọn bộ 18 Module Quản trị Sàn (Thống kê, Tài khoản, Đối tác Host, Duyệt hồ sơ đối tác, Kiểm duyệt khách sạn, Booking, Tài chính/Hoa hồng/Thuế Full-screen/Payout, Khuyến mãi & VIP động, CSKH Realtime & Hoàn tiền Online, CMS Banner 5 vị trí, Đánh giá, Địa danh, AI Engine Ollama/Gemini, Batch Job & Fleet Resource Governor, Ma trận RBAC, Audit Log phân trang, Cài đặt sàn, Admin Finder).
-5. **Phần 5 — Các Luồng Nghiệp vụ Xuyên suốt (End-to-End) & 35 Quy tắc Hệ thống (BR-01 → BR-35).**
+5. **Phần 5 — Các Luồng Nghiệp vụ Xuyên suốt (End-to-End) & 43 Quy tắc Hệ thống (BR-01 → BR-43).**
+6. **Phần 7 — Đặc tả 38 Use Case chi tiết & Sơ đồ Hoạt động Thực tế ([`07_USE_CASE_VA_BIEU_DO_HOAT_DONG_HE_THONG.md`](07_USE_CASE_VA_BIEU_DO_HOAT_DONG_HE_THONG.md)):** Sơ đồ Use Case theo Tác nhân, Sequence Diagram Đặt phòng/VAT, Check-out Online/Offline, Rút Ví Host, Phê duyệt 2 cấp, Auto-Job 18:00 & Ăn chia No-Show sau VAT (0% HH), Dòng tiền & Máy trạng thái.
+
+### Sơ đồ Use Case Tổng thể Hệ thống SmartStay v4.0
+
+```mermaid
+flowchart LR
+    U["Khách hàng (USER)"] --> UC_U["Storefront & User Hub\n(UC-U01..U09: Search Infinite Scroll, VAT, Online Pay, VIP, CSKH, AI)"]
+    H["Chủ cơ sở (HOST)"] --> UC_A["Agent Portal & Partner Finance\n(UC-A01..A12: PMS, Check-out Online/Offline, Ví SSW-H tự rút, SaaS)"]
+    S["Nhân viên (STAFF)"] -.->|"RBAC Host"| UC_A
+    A["Admin Sàn (7 Roles)"] --> UC_AD["Admin Portal Hub\n(UC-AD01..AD12: Finance Hub, Sao kê Sàn, Duyệt 2 cấp, No-Show, Settings 9 Box, Jobs 5 Box)"]
+    J["Job Service (:8085)"] --> UC_S["Auto-Job Engine\n(UC-SYS01..SYS05: Payout 18:00, No-Show sau VAT 0% HH, Thu nợ, Auto-Renew, Safe-Mode)"]
+    UC_S -.-> UC_A
+    UC_S -.-> UC_AD
+```
 
 ---
 

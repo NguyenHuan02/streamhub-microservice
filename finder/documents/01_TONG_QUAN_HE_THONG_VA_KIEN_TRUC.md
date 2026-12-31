@@ -34,6 +34,30 @@ Hệ thống áp dụng kiến trúc **Microservices phân tán** (Java 17 / Spr
 | 10 | **support-service** | `8089` | PostgreSQL (`stay_support`) | Dịch vụ **Chăm sóc Khách hàng & Khiếu nại Realtime** tách biệt: Ticket khiếu nại, Chat 2 chiều SSE + trạng thái đang nhập (Typing), đính kèm ảnh minh chứng, mẫu trả lời nhanh (Macros), chấm điểm CSAT 1–5 sao, quy trình xác minh & phê duyệt hoàn tiền 100% Online. |
 | 11 | **stay-manager-ui** | `4200` | Angular 18+ Standalone | Giao diện hợp nhất cho cả 3 phân hệ (Storefront User, Agent Portal, Admin Portal, Admin Finder), áp dụng ngôn ngữ thiết kế **Calm Luxury (Slate/White + Indigo `#4f46e5`)**, đồng bộ Light/Dark Mode và đa ngôn ngữ (i18n). |
 
+### 1.2.1. Sơ đồ Kiến trúc & Luồng Giao tiếp Thực tế Giữa các Microservices
+
+```mermaid
+flowchart LR
+    CLIENT["Trình duyệt (User / Host / Admin)\nAngular UI (:4200)"] --> GW["API Gateway (:8080)\nJWT + RBAC Cache"]
+
+    GW --> USR["user-management (:8081)\nAuth / RBAC / VIP / Analytics"]
+    GW --> PMS["product-management (:8082)\nOTA / PMS / Bookings / Blog"]
+    GW --> PAY["payment-service (:8084)\nTreasury / Wallet / Ledger / Tax"]
+    GW --> JOB["job-service (:8085)\nAuto-Jobs & Fleet RAM Governor"]
+    GW --> NTF["notification-service (:8083)\nSSE Realtime Push"]
+    GW --> SUP["support-service (:8089)\nCSKH Chat SSE & Refund"]
+    GW --> AI["ai-service (:8088)\nOllama / Gemini Ask AI"]
+    GW --> LOC["location-service (:8087)\nĐịa giới 3 cấp VN"]
+    GW --> FND["finder-service (:8086)\nLogs & Files"]
+
+    JOB -->|"Auto-Job 18:00 / No-Show / Debt / SaaS"| PAY
+    JOB -->|"Quét Booking / Boost / Voucher"| PMS
+    PMS -->|"Ghi nhận thanh toán / Công nợ Offline"| PAY
+    PAY -->|"Sự kiện biến động Ví & Quyết toán"| NTF
+    PMS -->|"Sự kiện Booking & Đánh giá"| NTF
+    USR -->|"Sync Cache RBAC"| GW
+```
+
 ---
 
 ## 1.3. Tổng hợp Mô hình Dữ liệu (45+ Thực thể nghiệp vụ)

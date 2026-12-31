@@ -1,6 +1,37 @@
 # PHẦN 3: PHÂN HỆ AGENT (CHỦ SỞ HỮU & NHÂN VIÊN CƠ SỞ LƯU TRÚ) & CHI TIẾT NGHIỆP VỤ
 
-**Phạm vi:** Toàn bộ Cổng Quản trị Doanh nghiệp Lưu trú Agent Portal (`/smart-stay-enterprise/agent/:propertySlug/:tab`, `/agent/**`, `/smartstay/agent`) gồm **14 Module vận hành PMS + OTA**, **11 Modal/Drawer chuyên dụng**, hệ thống phân quyền RBAC cấp cơ sở và cơ chế cô lập dữ liệu đa khách sạn (Multi-Property).
+**Phạm vi:** Toàn bộ Cổng Quản trị Doanh nghiệp Lưu trú Agent Portal (`/smart-stay-enterprise/agent/:propertySlug/:tab`, `/agent/**`, `/smartstay/agent`) gồm **14 Module vận hành PMS + OTA**, **Trung tâm Tài chính Đối tác dạng Hub-and-Spoke**, **Ví Điện tử Host (`SSW-H...`) tự rút ngân hàng**, **Gói thuê bao SaaS + Auto-Renew** và **Ma trận RBAC nội bộ**.
+
+### Sơ đồ Use Case Phân hệ Agent / Host (`UC-A01` → `UC-A12`)
+
+```mermaid
+flowchart LR
+    H["Chủ cơ sở (HOST / AGENT_ADMIN)"]
+    S["Nhân viên cơ sở (AGENT_STAFF)"]
+
+    subgraph SG_PMS["Vận hành PMS & OTA"]
+        A1["UC-A01..A03: Hạng phòng (cờ VAT), Phòng vật lý, Đẩy Top OTA, Giá động"]
+        A2["UC-A04..A05: Đặt phòng Walk-in & Check-in/Out (Online vs Offline)"]
+        A3["UC-A06..A07: Minibar, Buồng phòng/Bảo trì lịch sử & Hợp đồng 3 bước"]
+    end
+
+    subgraph SG_FIN["Tài chính Đối tác & Gói SaaS"]
+        A4["UC-A08..A09: Trung tâm Tài chính Hub, Sao kê Ví SSW-H & Liên kết Ngân hàng"]
+        A5["UC-A10: Tự rút Ví Điện tử -> Ngân hàng tức thì (Không cần sàn duyệt)"]
+        A6["UC-A11..A12: Gói Thuê bao KS (Auto-Renew) & Nhân sự RBAC nội bộ"]
+    end
+
+    H --> A1
+    H --> A2
+    H --> A3
+    H --> A4
+    H --> A5
+    H --> A6
+    S -.->|"Theo quyền RBAC được cấp"| A2
+    S -.->|"Theo quyền RBAC được cấp"| A3
+```
+
+> Xem đặc tả đầy đủ luồng Check-out Online/Offline và rút Ví điện tử tại [`07_USE_CASE_VA_BIEU_DO_HOAT_DONG_HE_THONG.md`](07_USE_CASE_VA_BIEU_DO_HOAT_DONG_HE_THONG.md).
 
 ---
 

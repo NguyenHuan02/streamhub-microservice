@@ -51,6 +51,19 @@ Toàn bộ tài liệu phân tích nghiệp vụ v4.0 nằm trong thư mục [`f
 - [`04_PHAN_HE_ADMIN_PORTAL_VA_BUSINESS.md`](finder/documents/04_PHAN_HE_ADMIN_PORTAL_VA_BUSINESS.md) — Nghiệp vụ Admin Portal (18 Modules)
 - [`05_LUONG_NGHIEP_VU_END_TO_END_VA_QUY_TAC_HE_THONG.md`](finder/documents/05_LUONG_NGHIEP_VU_END_TO_END_VA_QUY_TAC_HE_THONG.md) — Luồng End-to-End & 43 Quy tắc Nghiệp vụ (BR-01 → BR-43)
 - [`06_HUONG_DAN_SU_DUNG_AGENT_PORTAL_CHI_TIET.md`](finder/documents/06_HUONG_DAN_SU_DUNG_AGENT_PORTAL_CHI_TIET.md) — Hướng dẫn sử dụng Agent Portal
+- [`07_USE_CASE_VA_BIEU_DO_HOAT_DONG_HE_THONG.md`](finder/documents/07_USE_CASE_VA_BIEU_DO_HOAT_DONG_HE_THONG.md) — **38 Use Case chi tiết, Sơ đồ Use Case, Sequence Diagram, Dòng tiền & State Machine thực tế**
+
+### Sơ đồ Use Case & Dòng tiền Hoạt động Thực tế
+
+```mermaid
+flowchart LR
+    U["Khách hàng (USER)"] -->|"Đặt phòng Online + VAT"| PAY["Quỹ Ngân hàng Sàn\nSSW-PLATFORM-1010"]
+    JOB["job-service (:8085)\nAuto-Job 18:00"] -->|"Check-in: 100% sau VAT & HH\nNo-Show: 40% sau VAT (0% HH)"| WALLET["Ví Điện tử Host\nSSW-H..."]
+    PAY -->|"Dự phòng thuế"| VAT["Thuế VAT (8%)"]
+    PAY -->|"Hoa hồng / 60% No-Show / SaaS"| REV["Doanh thu Sàn"]
+    WALLET -->|"Host tự rút tự do (tức thì)"| BANK["Ngân hàng Host"]
+    ADM["Admin (7 RBAC Roles)"] -->|"Finance Hub / Settings Hub / Jobs Hub"| PAY
+```
 
 ---
 

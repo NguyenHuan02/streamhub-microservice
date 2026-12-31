@@ -1,6 +1,35 @@
 # PHẦN 2: PHÂN HỆ USER (KHÁCH HÀNG / STOREFRONT) & CHI TIẾT NGHIỆP VỤ
 
-**Phạm vi:** Toàn bộ giao diện khách hàng trên sàn SmartStay (`/`, `/search`, `/hotels/:id`, `/listings/:id`, `/profile`, `/support`, `/auth/**`) cùng toàn bộ thuật toán xếp hạng, đặt phòng, thanh toán trực tuyến, hội viên VIP, ví mã ưu đãi, chăm sóc khách hàng realtime và Trợ lý AI.
+**Phạm vi:** Toàn bộ giao diện khách hàng trên sàn SmartStay (`/`, `/search`, `/hotels/:id`, `/listings/:id`, `/blog`, `/profile`, `/support`, `/auth/**`) cùng toàn bộ thuật toán xếp hạng, đặt phòng, thanh toán trực tuyến, tính thuế VAT minh bạch, hội viên VIP, ví mã ưu đãi, chăm sóc khách hàng realtime và Trợ lý AI.
+
+### Sơ đồ Use Case Phân hệ User (`UC-U01` → `UC-U09`)
+
+```mermaid
+flowchart LR
+    U["Khách hàng / Khách vãng lai (USER)"]
+    subgraph SG_U["User Storefront & User Hub"]
+        U1["UC-U01: Xem Trang chủ, CMS Banner & Cẩm nang Tỉnh thành"]
+        U2["UC-U02: Tìm kiếm Phòng trống (Sticky Filter + Infinite Scroll 20/lượt)"]
+        U3["UC-U03: Xem Chi tiết Khách sạn / Hạng phòng & Đánh giá"]
+        U4["UC-U04: Đặt phòng Online & Kiểm tra cờ VAT tự động"]
+        U5["UC-U05: Thanh toán Online (VNPay / MoMo / ZaloPay / Stripe)"]
+        U6["UC-U06: Quản lý Chuyến đi, Hủy đơn & Viết Đánh giá"]
+        U7["UC-U07: Hội viên VIP, Fast-Track Pass & Ví Voucher"]
+        U8["UC-U08: Chat CSKH Realtime & Yêu cầu Hoàn tiền Online"]
+        U9["UC-U09: Đăng ký Host 4 bước & Hỏi Trợ lý AI"]
+    end
+    U --> U1
+    U --> U2
+    U --> U3
+    U --> U4
+    U4 --> U5
+    U --> U6
+    U --> U7
+    U --> U8
+    U --> U9
+```
+
+> Xem đặc tả chi tiết từng Use Case & sơ đồ tuần tự tại [`07_USE_CASE_VA_BIEU_DO_HOAT_DONG_HE_THONG.md`](07_USE_CASE_VA_BIEU_DO_HOAT_DONG_HE_THONG.md).
 
 ---
 
