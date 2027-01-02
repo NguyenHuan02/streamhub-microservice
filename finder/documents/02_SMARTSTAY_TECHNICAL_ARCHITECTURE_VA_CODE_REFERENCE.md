@@ -476,8 +476,10 @@ sequenceDiagram
 3. **`payment-service` & `finder-service` (Zero-Trust Downstream Guards):**
    - `ReactiveJwtAuthFilter` + `FinanceController`: Xác minh HMAC Gateway / JWT, gắn thuộc tính tin cậy lên `ServerWebExchange`, cưỡng chế cô lập Tenant theo `hostId`/`parentAgentId` và duyệt cấp cao **Fail-Closed**.
    - `FinderGatewayAuthFilter` + `FinderServiceImpl`: Chặn hoàn toàn truy cập trực tiếp `:8086` không có chữ ký Gateway + quyền `ADMIN`, kết hợp `toRealPath()` chống symlink escape.
-4. **Frontend Angular (`stay-manager-ui`):**
+4. **Frontend Angular (`stay-manager-ui`) — Route Guards, Production Obfuscation & Anti-Debug Runtime:**
    - `auth.guard.ts` (`authGuard`, `roleGuard`): Chặn truy cập route UI ngay từ trình duyệt dựa trên vai trò, `allowedModules` và `allowedActions`, tự động điều hướng về trang phù hợp khi phiên hết hạn hoặc bị thu hồi quyền.
+   - **Làm rối Mã nguồn Production (`npm run build:secure`):** `angular.json` cấu hình tường minh `optimization: true`, `sourceMap: false`, `namedChunks: false`, `extractLicenses: true`; sau bước build, `obfuscate.js` thực hiện làm rối 2 tầng (**DEEP** cho chunk ≤ 300 KB: control-flow flattening + hex identifiers + Base64 rotated string array + split strings + disable console; **FAST-LARGE** cho chunk > 300 KB: hex identifiers + Base64 string array + xóa mọi file `.map`, tránh phình AST/treo trình duyệt).
+   - **Anti-Debug Runtime (`AntiDebugService` ↔ `api-gateway`):** Bật/tắt nóng từ `api-gateway/application.yml` (`app.security.anti-debug.enabled`, `block-shortcuts`, `disable-console`, `freeze-debugger`, `debugger-interval-ms`) qua `GET /api/v1/system/client-config` mà không cần build lại UI.
 
 ---
 
@@ -609,8 +611,12 @@ mvn -f payment-service/pom.xml spring-boot:run \
   -Dstart-class=com.streamhub.payment.PaymentServiceApplication \
   -Dspring-boot.run.jvmArguments="-Xms64m -Xmx256m -XX:MaxMetaspaceSize=128m -XX:+UseG1GC"
 
-# 3. Chạy Frontend Angular UI
+# 3. Chạy Frontend Angular UI (Dev local)
 npm --prefix ../stay-manager-ui run start -- --port 4200 --host 0.0.0.0
+
+# 4. Đóng gói Frontend Production đã làm rối JS (không sinh .map, obfuscate 2 tầng)
+npm --prefix ../stay-manager-ui run build:secure
+# Phục vụ thư mục tĩnh dist/streamhub-ui/browser qua Nginx hoặc static server (VD: npx serve -s dist/streamhub-ui/browser -l 4200)
 ```
 
 ### D.2 Sao lưu & Khôi phục Toàn bộ 7 Databases trong 1 Lệnh
