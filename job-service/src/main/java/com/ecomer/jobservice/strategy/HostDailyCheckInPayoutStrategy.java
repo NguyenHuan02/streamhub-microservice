@@ -3,6 +3,7 @@ package com.ecomer.jobservice.strategy;
 import com.ecomer.jobservice.core.JobContext;
 import com.ecomer.jobservice.core.JobStrategy;
 import com.ecomer.jobservice.enums.JobType;
+import com.ecomer.jobservice.service.JobReportGeneratorService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,6 +23,9 @@ public class HostDailyCheckInPayoutStrategy implements JobStrategy {
 
     @Autowired
     private RestTemplate restTemplate;
+
+    @Autowired
+    private JobReportGeneratorService reportGeneratorService;
 
     @Value("${app.payment-service.url:http://localhost:8084}")
     private String paymentServiceUrl;
@@ -59,6 +63,11 @@ public class HostDailyCheckInPayoutStrategy implements JobStrategy {
             String message = body.get("message") != null
                     ? String.valueOf(body.get("message"))
                     : "Hoàn tất chạy Auto-Job chi trả tiền phòng cho Host.";
+
+            String reportRelPath = reportGeneratorService.generateHostDailyCheckInPayoutReport(context, body, manual);
+            if (reportRelPath != null) {
+                context.setReportRelativePath(reportRelPath);
+            }
 
             context.setTotalRecords(scanned);
             context.setProcessedRecords(scanned);

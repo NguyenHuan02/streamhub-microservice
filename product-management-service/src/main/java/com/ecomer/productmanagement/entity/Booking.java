@@ -137,6 +137,15 @@ public class Booking {
     @PrePersist
     public void prePersist() {
         if (this.validFlag == null) { this.validFlag = 1; }
+        if (this.bookingType == null || this.bookingType.isBlank()) {
+            this.bookingType = "DAILY";
+        }
+        if (this.status == null || this.status.isBlank()) {
+            this.status = "CONFIRMED";
+        }
+        if (this.bookingSource == null || this.bookingSource.isBlank()) {
+            this.bookingSource = "DIRECT_FRONT_DESK";
+        }
         if (createdAt == null) {
             createdAt = LocalDateTime.now();
         }

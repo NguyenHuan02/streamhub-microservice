@@ -71,6 +71,7 @@ app:
       connect-timeout-ms: 3000
       read-timeout-ms: 15000
     storage-dir: "/Users/huannguyen/Documents/stay-manager-microservice/finder/job-storage"
+    reports-dir: ${JOB_REPORTS_DIR:/Users/huannguyen/Documents/stay-manager-microservice/finder/reports}
   product-service:
     url: ${PRODUCT_SERVICE_URL:http://localhost:8082}
   workspace-root: ${STAY_WORKSPACE_ROOT:/Users/huannguyen/Documents/stay-manager-microservice}

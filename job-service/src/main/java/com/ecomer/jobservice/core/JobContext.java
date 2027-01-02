@@ -19,6 +19,9 @@ public class JobContext {
     private String agentUsername;
     private Long propertyId;
     private String fileName;
+    private String reportRelativePath;
+    @Builder.Default
+    private String language = "vi";
     private byte[] fileBytes;
     private InputStream fileStream;
     private boolean rollbackOnError;

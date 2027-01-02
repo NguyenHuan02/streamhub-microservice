@@ -44,8 +44,10 @@ public class AutomationJobController {
     public ResponseEntity<Map<String, Object>> runScheduledJobNow(
             @PathVariable JobType jobType,
             @RequestParam(required = false) Long propertyId,
-            @RequestHeader(value = "X-Username", required = false) String username) {
-        return ResponseEntity.ok(schedulerService.runNow(jobType, propertyId, username));
+            @RequestParam(required = false, defaultValue = "vi") String lang,
+            HttpServletRequest request) {
+        String actor = superAdminGuard.requireSuperAdmin(request);
+        return ResponseEntity.ok(schedulerService.runNow(jobType, propertyId, actor, lang));
     }
 
     @GetMapping("/scheduled/history")

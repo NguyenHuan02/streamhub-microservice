@@ -9,4 +9,5 @@ import java.util.List;
 @Repository
 public interface PlatformAuditLogRepository extends JpaRepository<PlatformAuditLog, Long> {
     List<PlatformAuditLog> findTop200ByOrderByCreatedAtDesc();
+    List<PlatformAuditLog> findTop1000ByOrderByCreatedAtDesc();
 }

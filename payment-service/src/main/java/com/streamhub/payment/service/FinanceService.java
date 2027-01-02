@@ -24,7 +24,6 @@ import java.util.*;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class FinanceService {
 
     private final FinancialLedgerRepository ledgerRepository;
@@ -1555,6 +1554,7 @@ public class FinanceService {
             String sql = """
                     SELECT b.id, b.room_number, b.booking_source, b.status,
                            CAST(b.check_in_date AS TEXT) AS check_in_date_str,
+                           b.customer_name,
                            b.total_amount, b.deposit_paid, b.deposit, b.notes,
                            COALESCE(p.agent_id, b.agent_id) AS host_id,
                            p.name AS property_name
@@ -1586,6 +1586,7 @@ public class FinanceService {
                         m.put("roomNumber", row.get("room_number", String.class));
                         m.put("status", row.get("status", String.class));
                         m.put("checkInDate", row.get("check_in_date_str", String.class));
+                        m.put("customerName", row.get("customer_name", String.class));
                         m.put("totalAmount", row.get("total_amount", BigDecimal.class));
                         m.put("depositPaid", row.get("deposit_paid", BigDecimal.class));
                         m.put("deposit", row.get("deposit", BigDecimal.class));
@@ -1719,6 +1720,10 @@ public class FinanceService {
                                                     totalPlatformNoShowShare[0] = totalPlatformNoShowShare[0].add(platformNoShowShare);
                                                     Map<String, Object> d = new LinkedHashMap<>();
                                                     d.put("bookingId", "BK-" + bookingId);
+                                                    d.put("propertyName", bk.get("propertyName") != null ? String.valueOf(bk.get("propertyName")) : "");
+                                                    d.put("roomNumber", roomNum);
+                                                    d.put("checkInDate", bk.get("checkInDate") != null ? String.valueOf(bk.get("checkInDate")) : "");
+                                                    d.put("customerName", bk.get("customerName") != null ? String.valueOf(bk.get("customerName")) : "");
                                                     d.put("hostId", hostId);
                                                     d.put("walletCode", walletCode);
                                                     d.put("bookingStatus", status);
@@ -1799,6 +1804,7 @@ public class FinanceService {
             StringBuilder sqlBuilder = new StringBuilder("""
                     SELECT b.id, b.room_number, b.booking_source, b.status,
                            CAST(b.check_in_date AS TEXT) AS check_in_date_str,
+                           b.customer_name,
                            b.total_amount, b.deposit_paid, b.deposit, b.notes,
                            COALESCE(b.host_payout_status, 'PENDING') AS host_payout_status,
                            COALESCE(b.host_payout_amount, 0) AS host_payout_amount,
@@ -1844,6 +1850,7 @@ public class FinanceService {
                         m.put("roomNumber", row.get("room_number", String.class));
                         m.put("status", row.get("status", String.class));
                         m.put("checkInDate", row.get("check_in_date_str", String.class));
+                        m.put("customerName", row.get("customer_name", String.class));
                         m.put("totalAmount", row.get("total_amount", BigDecimal.class));
                         m.put("depositPaid", row.get("deposit_paid", BigDecimal.class));
                         m.put("deposit", row.get("deposit", BigDecimal.class));

@@ -96,9 +96,13 @@ public class JobController {
     @GetMapping("/history")
     public ResponseEntity<List<JobResponseDTO>> getJobHistory(
             @RequestParam(value = "agentUsername", required = false) String agentUsername,
-            @RequestParam(value = "propertyId", required = false) Long propertyId
+            @RequestParam(value = "propertyId", required = false) Long propertyId,
+            @RequestParam(value = "jobType", required = false) String jobType,
+            @RequestParam(value = "status", required = false) String status,
+            @RequestParam(value = "dateFrom", required = false) String dateFrom,
+            @RequestParam(value = "dateTo", required = false) String dateTo
     ) {
-        List<JobResponseDTO> history = jobManagerService.getJobHistory(agentUsername, propertyId);
+        List<JobResponseDTO> history = jobManagerService.getJobHistory(agentUsername, propertyId, jobType, status, dateFrom, dateTo);
         return ResponseEntity.ok(history);
     }
 }

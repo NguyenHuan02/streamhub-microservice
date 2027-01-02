@@ -7,9 +7,16 @@ import com.ecomer.jobservice.security.SuperAdminAccessGuard;
 import com.ecomer.jobservice.service.*;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +37,7 @@ public class JobSystemControlController {
     private final JobManagerService jobManagerService;
     private final FleetResourceManagerService fleetResourceManager;
     private final ServiceProcessControlService processControlService;
+    private final JobReportGeneratorService jobReportGeneratorService;
     private final SuperAdminAccessGuard superAdminGuard;
 
     @GetMapping("/status")
@@ -54,9 +62,13 @@ public class JobSystemControlController {
     public ResponseEntity<List<JobResponseDTO>> getFullJobHistory(
             @RequestParam(required = false) String agentUsername,
             @RequestParam(required = false) Long propertyId,
+            @RequestParam(required = false) String jobType,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String dateFrom,
+            @RequestParam(required = false) String dateTo,
             HttpServletRequest request) {
         superAdminGuard.requireSuperAdmin(request);
-        return ResponseEntity.ok(jobManagerService.getJobHistory(agentUsername, propertyId));
+        return ResponseEntity.ok(jobManagerService.getJobHistory(agentUsername, propertyId, jobType, status, dateFrom, dateTo));
     }
 
     @DeleteMapping("/history/cleanup")
@@ -65,6 +77,32 @@ public class JobSystemControlController {
             HttpServletRequest request) {
         String actor = superAdminGuard.requireSuperAdmin(request);
         return ResponseEntity.ok(resourceGovernor.cleanupOldHistory(retentionDays, actor));
+    }
+
+    @GetMapping("/reports")
+    public ResponseEntity<List<Map<String, Object>>> listBatchReports(
+            @RequestParam(required = false) String jobType,
+            HttpServletRequest request) {
+        superAdminGuard.requireSuperAdmin(request);
+        return ResponseEntity.ok(jobReportGeneratorService.listGeneratedReports(jobType));
+    }
+
+    @GetMapping("/reports/download")
+    public ResponseEntity<ByteArrayResource> downloadBatchReport(
+            @RequestParam String path,
+            HttpServletRequest request) throws Exception {
+        superAdminGuard.requireSuperAdmin(request);
+        Path target = jobReportGeneratorService.resolveReportFileSafely(path);
+        byte[] bytes = Files.readAllBytes(target);
+        String fileName = target.getFileName().toString();
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(new MediaType("text", "csv", StandardCharsets.UTF_8));
+        headers.setContentDisposition(ContentDisposition.attachment().filename(fileName, StandardCharsets.UTF_8).build());
+        return ResponseEntity.ok()
+                .headers(headers)
+                .contentLength(bytes.length)
+                .body(new ByteArrayResource(bytes));
     }
 
     @PostMapping("/start")

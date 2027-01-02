@@ -13,6 +13,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -141,8 +142,27 @@ public class JobManagerService {
 
     @Transactional(readOnly = true)
     public List<JobResponseDTO> getJobHistory(String agentUsername, Long propertyId) {
+        return getJobHistory(agentUsername, propertyId, null, null, null, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<JobResponseDTO> getJobHistory(
+            String agentUsername,
+            Long propertyId,
+            String jobType,
+            String status,
+            String dateFrom,
+            String dateTo
+    ) {
+        boolean hasExtraFilters = (jobType != null && !jobType.isBlank() && !"ALL".equalsIgnoreCase(jobType.trim()))
+                || (status != null && !status.isBlank() && !"ALL".equalsIgnoreCase(status.trim()))
+                || (dateFrom != null && !dateFrom.isBlank())
+                || (dateTo != null && !dateTo.isBlank());
+
         List<JobRecord> list;
-        if (propertyId != null && propertyId > 0) {
+        if (hasExtraFilters) {
+            list = jobRecordRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt"));
+        } else if (propertyId != null && propertyId > 0) {
             list = jobRecordRepository.findTop100ByPropertyIdOrderByCreatedAtDesc(propertyId);
         } else if (agentUsername != null && !agentUsername.isBlank()) {
             list = jobRecordRepository.findTop100ByAgentUsernameOrderByCreatedAtDesc(agentUsername);
@@ -150,7 +170,43 @@ public class JobManagerService {
             list = jobRecordRepository.findTop100ByOrderByCreatedAtDesc();
         }
 
+        String normJobType = (jobType != null && !jobType.isBlank() && !"ALL".equalsIgnoreCase(jobType.trim()))
+                ? jobType.trim().toUpperCase() : null;
+        String normStatus = (status != null && !status.isBlank() && !"ALL".equalsIgnoreCase(status.trim()))
+                ? status.trim().toUpperCase() : null;
+
+        java.time.LocalDateTime fromDt = null;
+        java.time.LocalDateTime toDt = null;
+        try {
+            if (dateFrom != null && !dateFrom.isBlank()) {
+                fromDt = java.time.LocalDate.parse(dateFrom.trim().substring(0, 10)).atStartOfDay();
+            }
+        } catch (Exception ignored) {}
+        try {
+            if (dateTo != null && !dateTo.isBlank()) {
+                toDt = java.time.LocalDate.parse(dateTo.trim().substring(0, 10)).atTime(23, 59, 59, 999_999_999);
+            }
+        } catch (Exception ignored) {}
+
+        final java.time.LocalDateTime finalFrom = fromDt;
+        final java.time.LocalDateTime finalTo = toDt;
+
         return list.stream()
+                .filter(r -> propertyId == null || propertyId <= 0 || propertyId.equals(r.getPropertyId()))
+                .filter(r -> agentUsername == null || agentUsername.isBlank()
+                        || (r.getAgentUsername() != null && r.getAgentUsername().equalsIgnoreCase(agentUsername.trim())))
+                .filter(r -> normJobType == null
+                        || (r.getJobType() != null && r.getJobType().name().equalsIgnoreCase(normJobType)))
+                .filter(r -> normStatus == null
+                        || (r.getStatus() != null && r.getStatus().name().equalsIgnoreCase(normStatus)))
+                .filter(r -> {
+                    if (finalFrom == null && finalTo == null) return true;
+                    if (r.getCreatedAt() == null) return false;
+                    if (finalFrom != null && r.getCreatedAt().isBefore(finalFrom)) return false;
+                    if (finalTo != null && r.getCreatedAt().isAfter(finalTo)) return false;
+                    return true;
+                })
+                .limit(500)
                 .map(r -> {
                     List<RowErrorDetail> errors = Collections.emptyList();
                     if (r.getErrorDetailsJson() != null && !r.getErrorDetailsJson().isBlank()) {

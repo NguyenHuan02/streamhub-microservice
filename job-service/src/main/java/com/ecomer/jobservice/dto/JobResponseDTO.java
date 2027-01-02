@@ -22,6 +22,7 @@ public class JobResponseDTO {
     private Long propertyId;
     private String fileName;
     private Long fileSize;
+    private String reportPath;
     private JobStatus status;
     private Boolean rollbackOnError;
     private Integer totalRecords;
@@ -45,6 +46,9 @@ public class JobResponseDTO {
                 .propertyId(record.getPropertyId())
                 .fileName(record.getFileName())
                 .fileSize(record.getFileSize())
+                .reportPath(record.getFilePath() != null && record.getFilePath().startsWith("reports/")
+                        ? record.getFilePath()
+                        : null)
                 .status(record.getStatus())
                 .rollbackOnError(record.getRollbackOnError())
                 .totalRecords(record.getTotalRecords())

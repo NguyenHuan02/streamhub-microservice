@@ -328,6 +328,10 @@ public class DynamicJobSchedulerService implements ApplicationRunner {
      * Trigger immediate synchronous execution (for Host "Chạy quét ngay" or Super Admin "Run Now").
      */
     public Map<String, Object> runNow(JobType jobType, Long propertyId, String actorUsername) {
+        return runNow(jobType, propertyId, actorUsername, "vi");
+    }
+
+    public Map<String, Object> runNow(JobType jobType, Long propertyId, String actorUsername, String language) {
         JobResourceGovernorService.GuardResult guard = resourceGovernor.checkResourceBudget(false);
         if (!guard.allowed()) {
             throw new IllegalStateException("Không thể chạy ngay do vượt giới hạn RAM: " + guard.reason());
@@ -336,7 +340,7 @@ public class DynamicJobSchedulerService implements ApplicationRunner {
             throw new IllegalStateException("Đang đạt giới hạn số job chạy song song tối đa. Vui lòng thử lại sau vài giây.");
         }
         try {
-            return executeJobInternal(jobType, propertyId, actorUsername != null ? actorUsername : "manual-trigger", false);
+            return executeJobInternal(jobType, propertyId, actorUsername != null ? actorUsername : "manual-trigger", false, language);
         } finally {
             resourceGovernor.releaseJobSlot();
         }
@@ -350,6 +354,10 @@ public class DynamicJobSchedulerService implements ApplicationRunner {
     }
 
     private Map<String, Object> executeJobInternal(JobType jobType, Long propertyId, String actor, boolean isSystemTick) {
+        return executeJobInternal(jobType, propertyId, actor, isSystemTick, "vi");
+    }
+
+    private Map<String, Object> executeJobInternal(JobType jobType, Long propertyId, String actor, boolean isSystemTick, String language) {
         String lockName = "AUTO_JOB:" + jobType.name() + (propertyId != null ? (":" + propertyId) : "");
         if (!lockService.tryAcquire(lockName, 90)) {
             return Map.of("jobType", jobType.name(), "status", "SKIPPED", "message", "Job đang chạy ở một luồng khác.");
@@ -380,6 +388,7 @@ public class DynamicJobSchedulerService implements ApplicationRunner {
                     .jobType(jobType)
                     .agentUsername(actor)
                     .propertyId(propertyId)
+                    .language(language != null && !language.isBlank() ? language.trim().toLowerCase() : "vi")
                     .build();
 
             strategy.execute(ctx);
@@ -391,8 +400,8 @@ public class DynamicJobSchedulerService implements ApplicationRunner {
             long elapsed = System.currentTimeMillis() - startMs;
             String summary = ctx.getFileName() != null ? ctx.getFileName() : "Hoàn tất quét tự động.";
 
-            // Only persist JobRecord history when manually triggered OR at least 1 booking was affected
-            if (record == null && ctx.getSuccessCount() > 0) {
+            // Only persist JobRecord history when manually triggered, at least 1 record affected, or an audit report was exported
+            if (record == null && (ctx.getSuccessCount() > 0 || ctx.getReportRelativePath() != null)) {
                 record = JobRecord.builder()
                         .jobCode(jobCode)
                         .jobType(jobType)
@@ -402,8 +411,12 @@ public class DynamicJobSchedulerService implements ApplicationRunner {
                         .build();
             }
             if (record != null) {
+                String safeSummary = summary.length() > 250 ? summary.substring(0, 247) + "..." : summary;
                 record.setStatus(JobStatus.COMPLETED);
-                record.setFileName(summary);
+                record.setFileName(safeSummary);
+                if (ctx.getReportRelativePath() != null) {
+                    record.setFilePath("reports/" + ctx.getReportRelativePath());
+                }
                 record.setTotalRecords(ctx.getTotalRecords());
                 record.setProcessedRecords(ctx.getProcessedRecords());
                 record.setSuccessCount(ctx.getSuccessCount());
@@ -413,17 +426,23 @@ public class DynamicJobSchedulerService implements ApplicationRunner {
                 jobRecordRepo.save(record);
             }
 
-            updateScheduleMetrics(jobType, "SUCCESS", ctx.getTotalRecords(), ctx.getSuccessCount(), elapsed, summary);
+            String scheduleMsg = ctx.getReportRelativePath() != null
+                    ? (summary + " · Report: reports/" + ctx.getReportRelativePath())
+                    : summary;
+            updateScheduleMetrics(jobType, "SUCCESS", ctx.getTotalRecords(), ctx.getSuccessCount(), elapsed, scheduleMsg);
 
-            return Map.of(
-                    "jobCode", jobCode,
-                    "jobType", jobType.name(),
-                    "status", "COMPLETED",
-                    "scannedCount", ctx.getTotalRecords(),
-                    "affectedCount", ctx.getSuccessCount(),
-                    "durationMs", elapsed,
-                    "message", summary
-            );
+            java.util.LinkedHashMap<String, Object> result = new java.util.LinkedHashMap<>();
+            result.put("jobCode", jobCode);
+            result.put("jobType", jobType.name());
+            result.put("status", "COMPLETED");
+            result.put("scannedCount", ctx.getTotalRecords());
+            result.put("affectedCount", ctx.getSuccessCount());
+            result.put("durationMs", elapsed);
+            result.put("message", summary);
+            if (ctx.getReportRelativePath() != null) {
+                result.put("reportPath", "reports/" + ctx.getReportRelativePath());
+            }
+            return result;
         } catch (Exception ex) {
             long elapsed = System.currentTimeMillis() - startMs;
             String errMsg = ex.getMessage() != null ? ex.getMessage() : "Lỗi thực thi job tự động";

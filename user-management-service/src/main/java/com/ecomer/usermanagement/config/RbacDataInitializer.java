@@ -411,7 +411,7 @@ public class RbacDataInitializer implements CommandLineRunner {
                 ep("GET",    "/jobs/scheduled",                                  "AUTHENTICATED",                null,         "job-service", "Xem danh sách luồng Auto-Job chạy ngầm", false),
                 ep("GET",    "/jobs/scheduled/history",                          "AUTHENTICATED",                null,         "job-service", "Xem lịch sử chạy Auto-Job", false),
                 ep("PUT",    "/jobs/scheduled/*",                                "JOB_ENGINE_SUPER_ADMIN",       null,         "job-service", "Cập nhật chu kỳ / bật tắt luồng Auto-Job (Chỉ SUPER_ADMIN)", false),
-                ep("POST",   "/jobs/scheduled/*/run-now",                        "AUTHENTICATED",                null,         "job-service", "Kích hoạt quét ngay luồng Auto-Job", false),
+                ep("POST",   "/jobs/scheduled/*/run-now",                        "JOB_ENGINE_SUPER_ADMIN",       null,         "job-service", "Kích hoạt quét ngay luồng Auto-Job (Chỉ SUPER_ADMIN)", false),
                 ep("POST",   "/jobs/import/rooms",                               "ROOM_IMPORT_EXCEL",            "HOST_ROOMS", "job-service", "Nhập danh sách phòng từ file Excel", false),
                 ep("POST",   "/jobs/submit",                                     "ROOM_IMPORT_EXCEL",            "HOST_ROOMS", "job-service", "Gửi batch job bất đồng bộ", false),
                 ep("GET",    "/jobs/template/rooms",                             "ROOM_VIEW,ROOM_IMPORT_EXCEL",  "HOST_ROOMS", "job-service", "Tải file mẫu Excel nhập phòng", false),

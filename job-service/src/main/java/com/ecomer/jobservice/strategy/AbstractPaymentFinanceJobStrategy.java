@@ -47,6 +47,8 @@ public abstract class AbstractPaymentFinanceJobStrategy implements JobStrategy {
 
         Map<String, Object> body = resp.getBody();
         if (body != null) {
+            boolean manual = context.getAgentUsername() != null
+                    && !"system-scheduler".equalsIgnoreCase(context.getAgentUsername());
             int scanned = readInt(body, "scannedCount", readInt(body, "processedHosts", readInt(body, "createdSettlements", 1)));
             int affected = readInt(body, "affectedCount", readInt(body, "createdSettlements", readInt(body, "autoCollectedCount", 0)));
             String message = body.get("message") != null
@@ -57,12 +59,17 @@ public abstract class AbstractPaymentFinanceJobStrategy implements JobStrategy {
             context.setProcessedRecords(scanned);
             context.setSuccessCount(affected);
             context.setFileName(message);
-            context.updateProgress(scanned, Math.max(scanned, 1));
-            log.info("[AUTO-FINANCE-JOB:{}] {}", getJobType(), message);
+            afterExecute(context, body, manual);
+            context.updateProgress(context.getProcessedRecords(), Math.max(context.getTotalRecords(), 1));
+            log.info("[AUTO-FINANCE-JOB:{}] {}", getJobType(), context.getFileName());
         }
     }
 
-    private int readInt(Map<String, Object> map, String key, int fallback) {
+    protected void afterExecute(JobContext context, Map<String, Object> body, boolean manual) {
+        // Hook for subclasses (e.g. automatic report file export after execution)
+    }
+
+    protected int readInt(Map<String, Object> map, String key, int fallback) {
         Object val = map.get(key);
         return val instanceof Number n ? n.intValue() : fallback;
     }
