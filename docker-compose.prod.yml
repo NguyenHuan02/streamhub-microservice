@@ -1,0 +1,338 @@
+# =============================================================================
+# SmartStay Enterprise Platform — Production Docker Compose Stack
+# All 11 microservices + PostgreSQL + Redis + RabbitMQ + Nginx Reverse Proxy
+# Internal ports (8081-8090, 5432, 6379, 5672) are NEVER published to host!
+# Usage:
+#   1. cp .env.production.example .env.production   (fill real strong secrets!)
+#   2. npm --prefix ../stay-manager-ui run build:secure
+#   3. docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+# =============================================================================
+
+services:
+  # ------------------------- EDGE REVERSE PROXY -------------------------
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: smartstay-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ../stay-manager-ui/dist/streamhub-ui/browser:/usr/share/nginx/html:ro
+    depends_on:
+      - api-gateway
+    networks:
+      - smartstay-net
+    restart: unless-stopped
+
+  # ------------------------- DATA & MESSAGING INFRA -------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: smartstay-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.production}
+      POSTGRES_DB: postgres
+    volumes:
+      - smartstay_pg_data:/var/lib/postgresql/data
+      - ./finder/backups:/backups:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - smartstay-net
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: smartstay-redis
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?Set REDIS_PASSWORD}", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes:
+      - smartstay_redis_data:/data
+    networks:
+      - smartstay-net
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: smartstay-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-smartstay}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD}
+    volumes:
+      - smartstay_rabbit_data:/var/lib/rabbitmq
+    networks:
+      - smartstay-net
+    restart: unless-stopped
+
+  # ------------------------- API GATEWAY -------------------------
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+      args:
+        SERVICE_DIR: api-gateway
+    container_name: smartstay-gateway
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      JWT_SECRET: ${JWT_SECRET:?Set strong 64+ char JWT_SECRET}
+      RBAC_INTERNAL_SECRET: ${RBAC_INTERNAL_SECRET:?Set strong RBAC_INTERNAL_SECRET}
+      USER_SERVICE_URL: http://user-management-service:8081
+      APP_SECURITY_ANTI_DEBUG_ENABLED: ${ANTI_DEBUG_ENABLED:-true}
+      JAVA_OPTS: "-Xms128m -Xmx256m -XX:+UseG1GC"
+    depends_on:
+      - user-management-service
+    networks:
+      - smartstay-net
+    restart: unless-stopped
+
+  # ------------------------- CORE MICROSERVICES -------------------------
+  user-management-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+      args:
+        SERVICE_DIR: user-management-service
+    container_name: smartstay-users
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/stay_users
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      RBAC_INTERNAL_SECRET: ${RBAC_INTERNAL_SECRET}
+      API_GATEWAY_URL: http://api-gateway:8080
+      NOTIFICATION_SERVICE_URL: http://notification-service:8083
+      RBAC_SYNC_TARGETS: http://api-gateway:8080/api/v1/internal/rbac/refresh,http://product-management-service:8082/api/v1/internal/rbac/refresh
+      APP_AUTH_EXPOSE_DEV_OTP: "false"
+      AUDIT_REPORTS_DIR: /app/finder/reports
+      JAVA_OPTS: "-Xms128m -Xmx256m -XX:+UseG1GC"
+    volumes:
+      - ./finder:/app/finder
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - smartstay-net
+    restart: unless-stopped
+
+  product-management-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+      args:
+        SERVICE_DIR: product-management-service
+    container_name: smartstay-products
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/postgres
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      RBAC_INTERNAL_SECRET: ${RBAC_INTERNAL_SECRET}
+      USER_SERVICE_URL: http://user-management-service:8081
+      PAYMENT_SERVICE_URL: http://payment-service:8084
+      JAVA_OPTS: "-Xms192m -Xmx512m -XX:+UseG1GC"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - smartstay-net
+    restart: unless-stopped
+
+  payment-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+      args:
+        SERVICE_DIR: payment-service
+    container_name: smartstay-payments
+    environment:
+      SPRING_R2DBC_URL: r2dbc:postgresql://postgres:5432/postgres
+      SPRING_R2DBC_USERNAME: ${POSTGRES_USER:-postgres}
+      SPRING_R2DBC_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD}
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER:-smartstay}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      RBAC_INTERNAL_SECRET: ${RBAC_INTERNAL_SECRET}
+      NOTIFICATION_SERVICE_URL: http://notification-service:8083
+      FINANCE_SECURITY_REQUIRE_BANK_CHANGE_OTP: ${REQUIRE_BANK_CHANGE_OTP:-true}
+      FINANCE_SECURITY_REQUIRE_HIGH_VALUE_WITHDRAWAL_OTP: ${REQUIRE_HIGH_VALUE_WITHDRAWAL_OTP:-true}
+      FINANCE_SECURITY_WITHDRAWAL_OTP_THRESHOLD: ${WITHDRAWAL_OTP_THRESHOLD:-50000000}
+      JAVA_OPTS: "-Xms128m -Xmx256m -XX:+UseG1GC"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
+    networks:
+      - smartstay-net
+    restart: unless-stopped
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+      args:
+        SERVICE_DIR: notification-service
+    container_name: smartstay-notifications
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/stay_notifications
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER:-smartstay}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      RBAC_INTERNAL_SECRET: ${RBAC_INTERNAL_SECRET}
+      APP_MAIL_ENABLED: ${APP_MAIL_ENABLED:-true}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME}
+      MAIL_PASSWORD: ${MAIL_PASSWORD}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@smartstay.vn}
+      MAIL_OUTBOX_DIR: /app/finder/reports/EMAIL_OUTBOX
+      JAVA_OPTS: "-Xms96m -Xmx192m -XX:+UseG1GC"
+    volumes:
+      - ./finder:/app/finder
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_started
+    networks:
+      - smartstay-net
+    restart: unless-stopped
+
+  job-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+      args:
+        SERVICE_DIR: job-service
+    container_name: smartstay-jobs
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/postgres
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      RBAC_INTERNAL_SECRET: ${RBAC_INTERNAL_SECRET}
+      PAYMENT_SERVICE_URL: http://payment-service:8084
+      PRODUCT_SERVICE_URL: http://product-management-service:8082
+      FINDER_ROOT_DIR: /app/finder
+      JAVA_OPTS: "-Xms128m -Xmx256m -XX:+UseG1GC"
+    volumes:
+      - ./finder:/app/finder
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - smartstay-net
+    restart: unless-stopped
+
+  finder-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+      args:
+        SERVICE_DIR: finder-service
+    container_name: smartstay-finder
+    environment:
+      APP_FINDER_BASE_DIR: /app/finder
+      JWT_SECRET: ${JWT_SECRET}
+      RBAC_INTERNAL_SECRET: ${RBAC_INTERNAL_SECRET}
+      JAVA_OPTS: "-Xms96m -Xmx192m -XX:+UseG1GC"
+    volumes:
+      - ./finder:/app/finder
+    networks:
+      - smartstay-net
+    restart: unless-stopped
+
+  location-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+      args:
+        SERVICE_DIR: location-service
+    container_name: smartstay-locations
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/location_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JAVA_OPTS: "-Xms96m -Xmx192m -XX:+UseG1GC"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - smartstay-net
+    restart: unless-stopped
+
+  ai-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+      args:
+        SERVICE_DIR: ai-service
+    container_name: smartstay-ai
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/stay_ai
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      JAVA_OPTS: "-Xms128m -Xmx256m -XX:+UseG1GC"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - smartstay-net
+    restart: unless-stopped
+
+  support-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+      args:
+        SERVICE_DIR: support-service
+    container_name: smartstay-support
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/stay_support
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JAVA_OPTS: "-Xms96m -Xmx192m -XX:+UseG1GC"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - smartstay-net
+    restart: unless-stopped
+
+  blog-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+      args:
+        SERVICE_DIR: blog-service
+    container_name: smartstay-blog
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/stay_blog
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JAVA_OPTS: "-Xms96m -Xmx192m -XX:+UseG1GC"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - smartstay-net
+    restart: unless-stopped
+
+volumes:
+  smartstay_pg_data:
+  smartstay_redis_data:
+  smartstay_rabbit_data:
+
+networks:
+  smartstay-net:
+    driver: bridge

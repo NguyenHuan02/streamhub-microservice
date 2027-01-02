@@ -54,6 +54,7 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter, Ordered {
     private String internalSecret;
 
     private final RbacPolicyService rbacPolicyService;
+    private final TokenBlacklistService tokenBlacklistService;
     private final AntPathMatcher pathMatcher = new AntPathMatcher();
 
     // Infrastructure routes (strictly scoped — never open wildcard /auth/**, /actuator/**, or /permissions/rbac-snapshot!)
@@ -153,8 +154,12 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter, Ordered {
             return onError(exchange, HttpStatus.UNAUTHORIZED, "Token không hợp lệ hoặc đã hết hạn");
         }
 
-        // 5. Extract identity from JWT
+        // 5. Extract identity from JWT & check live revocation blacklist (logout / password change / account lock)
         String username = claims.getSubject();
+        if (tokenBlacklistService.isRevoked(token, username, claims.getIssuedAt())) {
+            log.warn("[RBAC] Blocked revoked JWT for user={} path={} {}", username, methodName, path);
+            return onError(exchange, HttpStatus.UNAUTHORIZED, "Phiên đăng nhập đã bị thu hồi hoặc đã đăng xuất. Vui lòng đăng nhập lại.");
+        }
         String userId = claims.get("userId") != null ? claims.get("userId").toString() : "";
         String parentAgentId = claims.get("parentAgentId") != null ? claims.get("parentAgentId").toString() : "";
         List<String> rolesList = extractRolesList(claims.get("roles"));

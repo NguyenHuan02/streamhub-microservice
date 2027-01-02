@@ -32,6 +32,7 @@ public class FinanceController {
     private final PlatformSettingsService platformSettingsService;
     private final FinanceArchitectureService architectureService;
     private final FeeTaxConfigService feeTaxConfigService;
+    private final com.streamhub.payment.service.HostSecurityOtpService hostSecurityOtpService;
 
     // Platform System Settings & Fee Engine
     @GetMapping("/platform-settings")
@@ -125,10 +126,26 @@ public class FinanceController {
         return financeService.getHostBalances();
     }
 
+    // Host Security 2FA OTP for Bank Account Change / High-Value Withdrawal
+    @PostMapping("/host/{hostId}/security-otp/request")
+    public Mono<ResponseEntity<Map<String, Object>>> requestHostSecurityOtp(
+            @PathVariable String hostId,
+            @RequestBody(required = false) Map<String, String> body,
+            ServerWebExchange exchange) {
+        if (!canAccessHost(exchange, hostId)) {
+            return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).build());
+        }
+        String purpose = body != null ? body.getOrDefault("purpose", "BANK_CHANGE") : "BANK_CHANGE";
+        String email = body != null ? body.getOrDefault("email", "") : "";
+        String username = verifiedAttr(exchange, ReactiveJwtAuthFilter.ATTR_VERIFIED_USERNAME);
+        return hostSecurityOtpService.requestOtp(hostId, username, email, purpose).map(ResponseEntity::ok);
+    }
+
     // Host Payout Bank Account Configuration
     @PutMapping("/host/{hostId}/bank-account")
     public Mono<ResponseEntity<HostAccountBalance>> updateHostBankAccount(
             @PathVariable String hostId,
+            @RequestHeader(value = "X-Security-Otp", required = false) String otpHeader,
             @RequestBody UpdateHostBankAccountRequest request,
             ServerWebExchange exchange
     ) {
@@ -136,6 +153,12 @@ public class FinanceController {
             log.warn("[FINANCE-IDOR] Blocked cross-host bank-account update: caller={} targetHostId={}",
                     verifiedAttr(exchange, ReactiveJwtAuthFilter.ATTR_VERIFIED_USERNAME), hostId);
             return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).build());
+        }
+        if (!isPlatformAdmin(exchange) && hostSecurityOtpService.isBankChangeOtpRequired()) {
+            if (!hostSecurityOtpService.verifyAndConsume(hostId, "BANK_CHANGE", otpHeader)) {
+                return Mono.error(new ResponseStatusException(HttpStatus.FORBIDDEN,
+                        "Yêu cầu mã OTP bảo mật hợp lệ (header X-Security-Otp) để thay đổi tài khoản ngân hàng nhận tiền."));
+            }
         }
         return financeService.updateHostBankAccount(hostId, request).map(ResponseEntity::ok);
     }
@@ -312,6 +335,7 @@ public class FinanceController {
 
     @PostMapping("/settlements")
     public Mono<ResponseEntity<Settlement>> createSettlement(
+            @RequestHeader(value = "X-Security-Otp", required = false) String otpHeader,
             @RequestBody CreateSettlementRequest request,
             ServerWebExchange exchange) {
         if (!isPlatformAdmin(exchange)) {
@@ -326,6 +350,12 @@ public class FinanceController {
                 log.warn("[FINANCE-AUTHZ] Blocked non-admin attempt to credit host wallet via PLATFORM_WALLET_PAYOUT: caller={}",
                         verifiedAttr(exchange, ReactiveJwtAuthFilter.ATTR_VERIFIED_USERNAME));
                 return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).build());
+            }
+            if ("PLATFORM_PAYOUT".equals(reqType) && hostSecurityOtpService.isWithdrawalOtpRequired(request.getPayoutAmount())) {
+                if (!hostSecurityOtpService.verifyAndConsume(request.getHostId(), "HIGH_VALUE_WITHDRAWAL", otpHeader)) {
+                    return Mono.error(new ResponseStatusException(HttpStatus.FORBIDDEN,
+                            "Giao dịch rút tiền giá trị cao yêu cầu mã OTP bảo mật hợp lệ (header X-Security-Otp)."));
+                }
             }
         }
         return financeService.createSettlement(request).map(ResponseEntity::ok);

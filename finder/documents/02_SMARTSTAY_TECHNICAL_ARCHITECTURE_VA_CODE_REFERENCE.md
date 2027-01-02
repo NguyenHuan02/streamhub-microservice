@@ -463,6 +463,9 @@ sequenceDiagram
 | **Chống IDOR, Mass Assignment & Bảo vệ OTP** | `user-management-service/.../controller/UserController.java`<br>`.../service/PasswordResetService.java`<br>`.../controller/AuthController.java` | `updateUser()`, `getPublicUserProfile()`, `requireAdminOrOwnStaff()`<br>`requestPasswordReset()` (`exposeDevOtp=false`)<br>`updateGoogleAuthConfig()` (`ROLE_ADMIN`) | Chặn IDOR & Mass Assignment (`role`, `subRole`, `parentAgentId`, `isActive`, `password`) trên `PUT /users/{id}`; ẩn PII ở `/users/public/{username}`; chặn reset OTP công khai cho `ADMIN` & tắt trả `devOtpCode`; ẩn JWT `[REDACTED]` khỏi log. |
 | **Cô lập Tài chính Chéo Host & Atomic Rút Ví** | `payment-service/.../security/ReactiveJwtAuthFilter.java`<br>`.../controller/FinanceController.java`<br>`.../service/FinanceService.java` | `populateVerifiedAttributes()`, `canAccessHost()`, `seniorApproveSettlement()` (Fail-Closed), `createSettlement()` (Atomic SQL) | Chống IDOR chéo `hostId` trên `/host/{hostId}/**`, `/ledger`, `/settlements`; chặn non-Admin tạo `PLATFORM_WALLET_PAYOUT`; khóa dòng PostgreSQL chống Double-Spend khi rút Ví. |
 | **Bảo vệ Kho Tài liệu Finder** | `finder-service/.../config/FinderGatewayAuthFilter.java`<br>`.../service/FinderServiceImpl.java` | `doFilterInternal()` (HMAC + Admin), `resolveSafePath()` (`toRealPath()`) | Yêu cầu chữ ký HMAC Gateway + quyền `ADMIN` (`SYSTEM_CONFIG_FULL`/`AUDIT_LOG_FULL`) hoặc `X-Internal-Secret`; bỏ `@CrossOrigin("*")`; chống thoát thư mục qua Symlink. |
+| **JWT Revocation & Rate Limit** | `api-gateway/.../security/TokenBlacklistService.java`<br>`.../security/GatewayRateLimitFilter.java`<br>`user-management-service/.../service/TokenRevocationPublisher.java` | `isRevoked()`, `allowRequest()` (`@Order(-150)`), `revokeAllUserSessions()` | Thu hồi JWT tức thì khi Đăng xuất, Đổi/Đặt lại mật khẩu hoặc Khóa/Xóa tài khoản; chống brute-force Auth (`20/phút`), chống đốt hạn mức AI (`30/phút`), bảo vệ Finance (`60/phút`). |
+| **Cô lập Multi-Tenant PMS & iCal Sync** | `product-management-service/.../security/PropertyOwnershipGuard.java`<br>`.../controller/IcalSyncController.java` | `requirePropertyOwnership()`, `requireBookingAccess()`, `exportRoomIcal()`, `importExternalIcal()` | Chống Host A thao tác chéo property/room-type/room/booking/portal-bundle của Host B; xuất/nhập lịch chuẩn RFC 5545 `.ics` đồng bộ Booking.com/Agoda/Airbnb chống overbooking. |
+| **Email SMTP, QR Check-in & 2FA OTP Ví** | `notification-service/.../service/EmailNotificationService.java`<br>`payment-service/.../service/HostSecurityOtpService.java` | `sendBookingConfirmationWithQr()`, `sendOtpEmail()`, `sendHostDebtWarningEmail()`, `requestOtp()`, `verifyAndConsume()` | Gửi Email HTML thật qua SMTP (hoặc lưu kho xem trước `finder/reports/EMAIL_OUTBOX/` ở dev) kèm QR Check-in SVG nhúng trực tiếp; bảo vệ 2FA OTP cho đổi ngân hàng & rút ví giá trị cao (5 phút, khóa sau 5 lần sai). |
 | **Gateway Live Policy Cache** | `api-gateway/.../service/RbacPolicyService.java` | `AntPathMatcher` specificity (`L123–L158`), `evaluateAccess()` (`L168–L218`), `resolveLivePolicy()` (`L220–L281`) | Giữ `volatile RbacSnapshot` lock-free; tự động phục hồi với `retryWhileEmpty` (5s) và làm mới định kỳ `scheduledRefresh` (30s). |
 | **Ký & Kiểm tra HMAC-SHA256** | `api-gateway/.../security/GatewaySignatureUtil.java`<br>`api-gateway/.../controller/InternalRbacController.java` | `sign()` (`L18–L36`)<br>`refresh()` (`constantTimeEquals`) | Ký payload `timestamp\|username\|subRole\|ownerAgent\|liveActions\|liveModules` chống sửa đổi header và tấn công replay; so sánh secret hằng số thời gian chống timing attack. |
 
@@ -617,6 +620,13 @@ npm --prefix ../stay-manager-ui run start -- --port 4200 --host 0.0.0.0
 # 4. Đóng gói Frontend Production đã làm rối JS (không sinh .map, obfuscate 2 tầng)
 npm --prefix ../stay-manager-ui run build:secure
 # Phục vụ thư mục tĩnh dist/streamhub-ui/browser qua Nginx hoặc static server (VD: npx serve -s dist/streamhub-ui/browser -l 4200)
+
+# 5. Triển khai Production Full-Stack bằng Docker Compose + Nginx Reverse Proxy (chỉ mở 80/443)
+cp .env.production.example .env.production   # Điền các bí mật thật (JWT_SECRET, DB, SMTP, GEMINI_API_KEY)
+docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+
+# 6. Chạy bộ Unit Test tự động (RBAC, JWT Blacklist, Rate Limit, Finance/No-Show/OTP) & GitHub Actions CI (.github/workflows/ci.yml)
+mvn -f api-gateway/pom.xml test && mvn -f payment-service/pom.xml test
 ```
 
 ### D.2 Sao lưu & Khôi phục Toàn bộ 7 Databases trong 1 Lệnh

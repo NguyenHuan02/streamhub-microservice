@@ -26,6 +26,7 @@ public class StayManagerController {
     private final StayManagerService stayManagerService;
     private final com.ecomer.productmanagement.service.HomeFeedRankingService homeFeedRankingService;
     private final org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
+    private final com.ecomer.productmanagement.security.PropertyOwnershipGuard ownershipGuard;
 
     @GetMapping("/public/tax-policy")
     public ResponseEntity<Map<String, Object>> getPublicTaxPolicy() {
@@ -129,17 +130,22 @@ public class StayManagerController {
     }
 
     @PostMapping("/room-types")
-    public ResponseEntity<RoomType> createRoomType(@RequestBody RoomType roomType) {
+    public ResponseEntity<RoomType> createRoomType(@RequestBody RoomType roomType, HttpServletRequest request) {
+        if (roomType != null) {
+            ownershipGuard.requirePropertyOwnership(request, roomType.getPropertyId());
+        }
         return ResponseEntity.ok(stayManagerService.createRoomType(roomType));
     }
 
     @PutMapping("/room-types/{id}")
-    public ResponseEntity<RoomType> updateRoomType(@PathVariable Long id, @RequestBody RoomType roomType) {
+    public ResponseEntity<RoomType> updateRoomType(@PathVariable Long id, @RequestBody RoomType roomType, HttpServletRequest request) {
+        ownershipGuard.requireRoomTypeOwnership(request, id);
         return ResponseEntity.ok(stayManagerService.updateRoomType(id, roomType));
     }
 
     @DeleteMapping("/room-types/{id}")
-    public ResponseEntity<Map<String, String>> deleteRoomType(@PathVariable Long id) {
+    public ResponseEntity<Map<String, String>> deleteRoomType(@PathVariable Long id, HttpServletRequest request) {
+        ownershipGuard.requireRoomTypeOwnership(request, id);
         stayManagerService.deleteRoomType(id);
         return ResponseEntity.ok(Map.of("message", "Deleted room type successfully with ID: " + id));
     }
@@ -152,6 +158,8 @@ public class StayManagerController {
             @RequestParam(required = false) Long propertyId,
             @RequestParam(required = false) Long agentId,
             HttpServletRequest request) {
+        ownershipGuard.requireAgentScope(request, agentId);
+        ownershipGuard.requirePropertyOwnership(request, propertyId);
         PropertyPortalBundleDTO raw = stayManagerService.getPropertyPortalBundle(propertyId, agentId);
         return ResponseEntity.ok(filterBundleByLivePermissions(raw, request));
     }
@@ -231,7 +239,8 @@ public class StayManagerController {
     }
 
     @PutMapping("/properties/{id}")
-    public ResponseEntity<Property> updateProperty(@PathVariable Long id, @RequestBody Property property) {
+    public ResponseEntity<Property> updateProperty(@PathVariable Long id, @RequestBody Property property, HttpServletRequest request) {
+        ownershipGuard.requirePropertyOwnership(request, id);
         return ResponseEntity.ok(stayManagerService.updateProperty(id, property));
     }
 
@@ -249,23 +258,29 @@ public class StayManagerController {
     }
 
     @PostMapping("/rooms")
-    public ResponseEntity<Room> createRoom(@RequestBody Room room) {
+    public ResponseEntity<Room> createRoom(@RequestBody Room room, HttpServletRequest request) {
+        if (room != null) {
+            ownershipGuard.requirePropertyOwnership(request, room.getPropertyId());
+        }
         return ResponseEntity.ok(stayManagerService.createRoom(room));
     }
 
     @PutMapping("/rooms/{roomId}")
-    public ResponseEntity<Room> updateRoom(@PathVariable Long roomId, @RequestBody Room room) {
+    public ResponseEntity<Room> updateRoom(@PathVariable Long roomId, @RequestBody Room room, HttpServletRequest request) {
+        ownershipGuard.requireRoomOwnership(request, roomId);
         return ResponseEntity.ok(stayManagerService.updateRoom(roomId, room));
     }
 
     @DeleteMapping("/rooms/{roomId}")
-    public ResponseEntity<Map<String, String>> deleteRoom(@PathVariable Long roomId) {
+    public ResponseEntity<Map<String, String>> deleteRoom(@PathVariable Long roomId, HttpServletRequest request) {
+        ownershipGuard.requireRoomOwnership(request, roomId);
         stayManagerService.deleteRoom(roomId);
         return ResponseEntity.ok(Map.of("message", "Deleted room successfully with ID: " + roomId));
     }
 
     @PutMapping("/rooms/{roomId}/status")
-    public ResponseEntity<Room> updateRoomStatus(@PathVariable Long roomId, @RequestBody Map<String, String> body) {
+    public ResponseEntity<Room> updateRoomStatus(@PathVariable Long roomId, @RequestBody Map<String, String> body, HttpServletRequest request) {
+        ownershipGuard.requireRoomOwnership(request, roomId);
         String newStatus = body.get("status");
         return ResponseEntity.ok(stayManagerService.updateRoomStatus(roomId, newStatus));
     }
@@ -339,7 +354,8 @@ public class StayManagerController {
     }
 
     @GetMapping("/bookings/{id}")
-    public ResponseEntity<Booking> getBookingById(@PathVariable Long id) {
+    public ResponseEntity<Booking> getBookingById(@PathVariable Long id, HttpServletRequest request) {
+        ownershipGuard.requireBookingAccess(request, id);
         return ResponseEntity.ok(stayManagerService.getBookingById(id));
     }
 

@@ -56,6 +56,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         request.getHeader("X-User-Roles"), gwSubRole, gwActions);
                 setSecurityContext(request, gwUser, authorities);
                 request.setAttribute("LIVE_ALLOWED_ACTIONS", gwActions != null ? gwActions : "");
+                request.setAttribute("VERIFIED_USERNAME", gwUser);
+                request.setAttribute("VERIFIED_USER_ID", request.getHeader("X-User-Id") != null ? request.getHeader("X-User-Id").trim() : "");
+                request.setAttribute("VERIFIED_PARENT_AGENT_ID", request.getHeader("X-Parent-Agent-Id") != null ? request.getHeader("X-Parent-Agent-Id").trim() : "");
+                request.setAttribute("VERIFIED_ROLES", request.getHeader("X-User-Roles") != null ? request.getHeader("X-User-Roles").trim() : "");
                 request.setAttribute("GATEWAY_VERIFIED", Boolean.TRUE);
                 filterChain.doFilter(request, response);
                 return;
@@ -77,6 +81,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 request.setAttribute("DIRECT_ROLES", roles);
                 request.setAttribute("DIRECT_SUB_ROLE", subRole);
                 request.setAttribute("DIRECT_OWNER_AGENT", ownerAgent != null ? ownerAgent : username);
+                request.setAttribute("VERIFIED_USERNAME", username != null ? username : "");
+                request.setAttribute("VERIFIED_ROLES", String.join(",", roles));
             }
         } catch (Exception ex) {
             log.error("Could not set user authentication in security context: {}", ex.getMessage());

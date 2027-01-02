@@ -1,0 +1,19 @@
+# Reusable Multi-Stage Production Dockerfile for any SmartStay Spring Boot Microservice
+# Usage: docker build -f Dockerfile.service --build-arg SERVICE_DIR=api-gateway -t smartstay/api-gateway .
+FROM maven:3.9.6-eclipse-temurin-17-alpine AS builder
+ARG SERVICE_DIR
+WORKDIR /build
+COPY ${SERVICE_DIR}/pom.xml ./pom.xml
+RUN mvn -B dependency:go-offline
+COPY ${SERVICE_DIR}/src ./src
+RUN mvn -B clean package -DskipTests
+
+FROM eclipse-temurin:17-jre-alpine
+RUN addgroup -S smartstay && adduser -S smartstay -G smartstay
+WORKDIR /app
+COPY --from=builder /build/target/*.jar app.jar
+RUN chown -R smartstay:smartstay /app
+USER smartstay
+
+ENV JAVA_OPTS="-Xms128m -Xmx384m -XX:MaxMetaspaceSize=128m -XX:+UseG1GC -XX:MaxGCPauseMillis=100"
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/app.jar"]

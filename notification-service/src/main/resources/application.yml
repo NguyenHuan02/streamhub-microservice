@@ -53,14 +53,38 @@ spring:
           initial-interval: 2000ms
           max-attempts: 3
 
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+app:
+  mail:
+    enabled: ${APP_MAIL_ENABLED:false}
+    from: ${MAIL_FROM:no-reply@smartstay.vn}
+    outbox-dir: ${MAIL_OUTBOX_DIR:/Users/huannguyen/Documents/stay-manager-microservice/finder/reports/EMAIL_OUTBOX}
+
+jwt:
+  secret: ${JWT_SECRET:your-secret-key-change-this-in-production-environment-please-use-at-least-32-characters}
+
+rbac:
+  internal-secret: ${RBAC_INTERNAL_SECRET:${JWT_SECRET:your-secret-key-change-this-in-production-environment-please-use-at-least-32-characters}}
+
 management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include: health,info
   endpoint:
     health:
-      show-details: always
+      show-details: when_authorized
 
 logging:
   level:

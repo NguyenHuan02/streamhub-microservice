@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict bBSbTjN27vmPS9DkKzoKWYHe22Yc90c47eATvxrs6gcBfFnbyQIaTFsbmGlcR4W
+\restrict mHWDCiAy28yvbdQ66wRViWA9dC2oiGLmt4yb9XoZDlLIFKg3ysxFHN5R9hyXj1K
 
 -- Dumped from database version 15.18 (Homebrew)
 -- Dumped by pg_dump version 15.18 (Homebrew)
@@ -771,11 +771,13 @@ COPY public.api_endpoint_permissions (id, http_method, url_pattern, required_act
 6	GET	/stay-manager/analytics	ANALYTICS_VIEW	product-service	Xem báo cáo thống kê	f	2026-11-22 12:13:03.990102+07	HOST_DASHBOARD_ANALYTICS
 178	GET	/stay-manager/analytics/export	ANALYTICS_EXPORT	product-service	Xuất file báo cáo thống kê	f	2026-11-24 10:30:03.055332+07	HOST_DASHBOARD_ANALYTICS
 581	POST	/jobs/scheduled/*/run-now	JOB_ENGINE_SUPER_ADMIN	job-service	Kích hoạt quét ngay luồng Auto-Job (Chỉ SUPER_ADMIN)	f	2026-11-24 14:32:24.123585+07	HOST_BOOKINGS
+725	POST	/stay-manager/ical/**	ROOM_EDIT,ROOM_FULL,BOOKING_EDIT,BOOKING_FULL	product-service	Nhập lịch ngoài iCal (.ics) kiểm tra trùng lịch overbooking	f	2027-01-02 15:22:51.638423+07	HOST_ROOMS
 181	POST	/media/videos/upload	ROOM_MARKETPLACE_POST,ROOM_CREATE,ROOM_EDIT,ROOM_TYPE_CREATE,ROOM_TYPE_EDIT,MARKETPLACE_EDIT,PROPERTY_CREATE,CMS_FULL	product-service	Tải video tour phòng lên server	f	2026-11-24 10:30:03.055332+07	\N
 182	POST	/media/upload	ROOM_MARKETPLACE_POST,ROOM_CREATE,ROOM_EDIT,ROOM_TYPE_CREATE,ROOM_TYPE_EDIT,MARKETPLACE_EDIT,PROPERTY_CREATE,CMS_FULL	product-service	Tải file media lên server	f	2026-11-24 10:30:03.055332+07	\N
 183	POST	/jobs/import/rooms	ROOM_IMPORT_EXCEL	job-service	Nhập danh sách phòng từ file Excel	f	2026-11-24 10:30:03.055332+07	HOST_ROOMS
 184	POST	/jobs/submit	ROOM_IMPORT_EXCEL	job-service	Gửi batch job bất đồng bộ	f	2026-11-24 10:30:03.055332+07	HOST_ROOMS
 185	GET	/jobs/template/rooms	ROOM_VIEW,ROOM_IMPORT_EXCEL	job-service	Tải file mẫu Excel nhập phòng	f	2026-11-24 10:30:03.055332+07	HOST_ROOMS
+726	POST	/finance/host/*/security-otp/request	FINANCE_VIEW,FINANCE_PAYMENT_CREATE,SETTLEMENT_FULL	payment-service	Yêu cầu mã OTP 2FA bảo mật cho Ví Host	f	2027-01-02 15:22:51.63935+07	HOST_FINANCE
 187	GET	/jobs/*	ROOM_VIEW,ROOM_IMPORT_EXCEL	job-service	Theo dõi tiến độ batch job	f	2026-11-24 10:30:03.055332+07	HOST_ROOMS
 189	GET	/payments/*	AUTHENTICATED	payment-service	Tra cứu trạng thái thanh toán	f	2026-11-24 10:30:03.055332+07	\N
 190	GET	/finance/platform-settings	AUTHENTICATED	payment-service	Đọc cấu hình hoa hồng / thuế sàn	f	2026-11-24 10:30:03.055332+07	\N
@@ -953,6 +955,7 @@ COPY public.api_endpoint_permissions (id, http_method, url_pattern, required_act
 711	POST	/blog/agent/posts/*/submit-review	AUTHENTICATED	blog-service	Agent confirm payment and submit review	f	2026-12-26 16:24:29.432198+07	\N
 712	DELETE	/blog/agent/posts/*	AUTHENTICATED	blog-service	Agent soft-delete own post	f	2026-12-26 16:24:29.432198+07	\N
 722	PUT	/finance/settlements/*/senior-approve	SETTLEMENT_FULL	payment-service	Senior CFO / Super Admin final payout approval gate	f	2026-12-30 17:39:26.661544+07	FINANCE
+724	GET	/stay-manager/ical/**	PUBLIC	product-service	Xuất lịch phòng chuẩn RFC 5545 iCal (.ics) đồng bộ Booking.com/Airbnb	t	2027-01-02 15:22:51.632665+07	\N
 \.
 
 
@@ -1426,7 +1429,7 @@ SELECT pg_catalog.setval('public.agent_upgrade_requests_id_seq', 7, true);
 -- Name: api_endpoint_permissions_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.api_endpoint_permissions_id_seq', 723, true);
+SELECT pg_catalog.setval('public.api_endpoint_permissions_id_seq', 726, true);
 
 
 --
@@ -1670,5 +1673,5 @@ ALTER TABLE ONLY public.users
 -- PostgreSQL database dump complete
 --
 
-\unrestrict bBSbTjN27vmPS9DkKzoKWYHe22Yc90c47eATvxrs6gcBfFnbyQIaTFsbmGlcR4W
+\unrestrict mHWDCiAy28yvbdQ66wRViWA9dC2oiGLmt4yb9XoZDlLIFKg3ysxFHN5R9hyXj1K
 

@@ -23,6 +23,9 @@ public class UserController {
     @Autowired
     private UserService userService;
 
+    @Autowired
+    private com.ecomer.usermanagement.service.TokenRevocationPublisher tokenRevocationPublisher;
+
     @GetMapping("/search")
     public ResponseEntity<PagedResponse<UserDTO>> searchUsers(
             @RequestParam(required = false, defaultValue = "") String keyword,
@@ -197,7 +200,11 @@ public class UserController {
             org.springframework.security.core.Authentication authentication) {
         log.info("DELETE request for user with ID: {}", id);
         requireAdminOrOwnStaff(id, authentication, "Bạn không có quyền xóa tài khoản này!");
+        UserDTO target = userService.getUserById(id);
         userService.deleteUser(id);
+        if (target != null && target.getUsername() != null) {
+            tokenRevocationPublisher.revokeAllUserSessions(target.getUsername(), "deleted");
+        }
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
@@ -218,6 +225,9 @@ public class UserController {
         log.info("PUT request to deactivate user with ID: {}", id);
         requireAdminOrOwnStaff(id, authentication, "Bạn không có quyền khóa tài khoản này!");
         UserDTO user = userService.deactivateUser(id);
+        if (user != null && user.getUsername() != null) {
+            tokenRevocationPublisher.revokeAllUserSessions(user.getUsername(), "deactivated");
+        }
         return ResponseEntity.ok(user);
     }
 
@@ -293,6 +303,7 @@ public class UserController {
         String newPassword = body.get("newPassword");
         try {
             userService.changePassword(authentication.getName(), currentPassword, newPassword);
+            tokenRevocationPublisher.revokeAllUserSessions(authentication.getName(), "password-change");
             return ResponseEntity.ok(java.util.Map.of("message", "Đổi mật khẩu thành công!"));
         } catch (IllegalArgumentException ex) {
             return ResponseEntity.badRequest().body(java.util.Map.of("message", ex.getMessage()));

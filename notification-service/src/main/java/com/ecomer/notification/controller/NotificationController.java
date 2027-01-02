@@ -18,6 +18,17 @@ public class NotificationController {
 
     private final NotificationService notificationService;
     private final com.ecomer.notification.service.SseNotificationService sseNotificationService;
+    private final com.ecomer.notification.service.EmailNotificationService emailNotificationService;
+
+    @org.springframework.beans.factory.annotation.Value("${rbac.internal-secret:${jwt.secret:your-secret-key-change-this-in-production-environment-please-use-at-least-32-characters}}")
+    private String internalSecret;
+
+    private boolean isValidInternalSecret(String provided) {
+        return provided != null && !provided.isBlank()
+                && java.security.MessageDigest.isEqual(
+                internalSecret.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                provided.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
 
     @GetMapping(value = "/stream/{username}", produces = org.springframework.http.MediaType.TEXT_EVENT_STREAM_VALUE)
     public org.springframework.web.servlet.mvc.method.annotation.SseEmitter subscribeNotificationStream(@PathVariable String username) {
@@ -71,5 +82,69 @@ public class NotificationController {
         return ResponseEntity.ok(notificationService.createNotification(recipient, sender, type, title, message, targetUrl, icon, bgClass));
     }
 
-    
+    @PostMapping("/internal/email/booking-confirmation")
+    public ResponseEntity<Map<String, Object>> sendBookingConfirmationEmail(
+            @RequestHeader(value = "X-Internal-Secret", required = false) String secret,
+            @RequestBody Map<String, String> payload) {
+        if (!isValidInternalSecret(secret)) {
+            return ResponseEntity.status(403).body(Map.of("error", "Forbidden internal email endpoint"));
+        }
+        return ResponseEntity.ok(emailNotificationService.sendBookingConfirmationWithQr(
+                payload.get("toEmail"),
+                payload.getOrDefault("guestName", "Quý khách"),
+                payload.getOrDefault("bookingCode", "BK-000"),
+                payload.getOrDefault("propertyName", "SmartStay Partner"),
+                payload.getOrDefault("roomName", "Standard Room"),
+                payload.getOrDefault("checkInDate", ""),
+                payload.getOrDefault("checkOutDate", ""),
+                payload.getOrDefault("totalAmount", "0đ"),
+                payload.getOrDefault("vatNote", "Đã bao gồm VAT")));
+    }
+
+    @PostMapping("/internal/email/otp")
+    public ResponseEntity<Map<String, Object>> sendOtpEmail(
+            @RequestHeader(value = "X-Internal-Secret", required = false) String secret,
+            @RequestBody Map<String, Object> payload) {
+        if (!isValidInternalSecret(secret)) {
+            return ResponseEntity.status(403).body(Map.of("error", "Forbidden internal email endpoint"));
+        }
+        int ttl = payload.get("ttlMinutes") instanceof Number n ? n.intValue() : 10;
+        return ResponseEntity.ok(emailNotificationService.sendOtpEmail(
+                String.valueOf(payload.getOrDefault("toEmail", "")),
+                String.valueOf(payload.getOrDefault("username", "")),
+                String.valueOf(payload.getOrDefault("purpose", "Xác thực bảo mật")),
+                String.valueOf(payload.getOrDefault("otpCode", "")),
+                ttl));
+    }
+
+    @PostMapping("/internal/email/debt-warning")
+    public ResponseEntity<Map<String, Object>> sendDebtWarningEmail(
+            @RequestHeader(value = "X-Internal-Secret", required = false) String secret,
+            @RequestBody Map<String, String> payload) {
+        if (!isValidInternalSecret(secret)) {
+            return ResponseEntity.status(403).body(Map.of("error", "Forbidden internal email endpoint"));
+        }
+        return ResponseEntity.ok(emailNotificationService.sendHostDebtWarningEmail(
+                payload.get("toEmail"),
+                payload.getOrDefault("hostName", "Đối tác Host"),
+                payload.getOrDefault("walletCode", ""),
+                payload.getOrDefault("debtAmount", "0đ"),
+                payload.getOrDefault("lockDeadline", "48 giờ")));
+    }
+
+    @PostMapping("/internal/email/withdrawal-receipt")
+    public ResponseEntity<Map<String, Object>> sendWithdrawalReceiptEmail(
+            @RequestHeader(value = "X-Internal-Secret", required = false) String secret,
+            @RequestBody Map<String, String> payload) {
+        if (!isValidInternalSecret(secret)) {
+            return ResponseEntity.status(403).body(Map.of("error", "Forbidden internal email endpoint"));
+        }
+        return ResponseEntity.ok(emailNotificationService.sendWalletWithdrawalReceiptEmail(
+                payload.get("toEmail"),
+                payload.getOrDefault("hostName", "Đối tác Host"),
+                payload.getOrDefault("walletCode", ""),
+                payload.getOrDefault("settlementCode", ""),
+                payload.getOrDefault("amount", "0đ"),
+                payload.getOrDefault("bankInfo", "")));
+    }
 }

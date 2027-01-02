@@ -35,6 +35,9 @@ public class AuthController {
     @Autowired
     private GoogleAuthService googleAuthService;
 
+    @Autowired
+    private com.ecomer.usermanagement.service.TokenRevocationPublisher tokenRevocationPublisher;
+
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody AuthRequest authRequest, HttpServletRequest request) {
         log.info("Login request for user: {}", authRequest.getUsername());
@@ -159,8 +162,11 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<?> logout() {
+    public ResponseEntity<?> logout(@RequestHeader(value = "Authorization", required = false) String authorizationHeader) {
         log.info("Logout request");
+        if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
+            tokenRevocationPublisher.revokeToken(authorizationHeader.substring(7).trim());
+        }
         authenticationService.logout();
         return ResponseEntity.ok("Logged out successfully");
     }

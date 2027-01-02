@@ -31,10 +31,17 @@ public class PasswordResetService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final PlatformAuditLogService auditLogService;
+    private final TokenRevocationPublisher tokenRevocationPublisher;
     private final SecureRandom secureRandom = new SecureRandom();
 
     @Value("${app.auth.expose-dev-otp:false}")
     private boolean exposeDevOtp;
+
+    @Value("${notification-service.url:http://localhost:8083}")
+    private String notificationServiceUrl;
+
+    @Value("${rbac.internal-secret:${jwt.secret:your-secret-key-change-this-in-production-environment-please-use-at-least-32-characters}}")
+    private String internalSecret;
 
     private final Map<String, OtpRecord> activeOtps = new ConcurrentHashMap<>();
 
@@ -66,6 +73,9 @@ public class PasswordResetService {
 
         log.info("[PASSWORD-RESET] Generated OTP for user [{}] (email={}, expires in 10m)",
                 user.getUsername(), maskEmail(user.getEmail()));
+
+        // Dispatch real transactional OTP email via notification-service (SMTP or local HTML outbox)
+        dispatchOtpEmailAsync(user.getEmail(), user.getUsername(), otp);
 
         auditLogService.record(
                 user.getUsername(),
@@ -125,6 +135,7 @@ public class PasswordResetService {
         user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
         activeOtps.remove(mapKey);
+        tokenRevocationPublisher.revokeAllUserSessions(user.getUsername(), "password-reset");
 
         auditLogService.record(
                 user.getUsername(),
@@ -148,6 +159,32 @@ public class PasswordResetService {
         String name = parts[0];
         String visible = name.length() <= 2 ? name.substring(0, 1) : name.substring(0, 2);
         return visible + "***@" + parts[1];
+    }
+
+    private void dispatchOtpEmailAsync(String toEmail, String username, String otp) {
+        if (toEmail == null || toEmail.isBlank()) return;
+        java.util.concurrent.CompletableFuture.runAsync(() -> {
+            try {
+                org.springframework.http.client.SimpleClientHttpRequestFactory rf = new org.springframework.http.client.SimpleClientHttpRequestFactory();
+                rf.setConnectTimeout(1500);
+                rf.setReadTimeout(2500);
+                org.springframework.web.client.RestTemplate rt = new org.springframework.web.client.RestTemplate(rf);
+                org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
+                headers.setContentType(org.springframework.http.MediaType.APPLICATION_JSON);
+                headers.set("X-Internal-Secret", internalSecret);
+                Map<String, Object> body = Map.of(
+                        "toEmail", toEmail,
+                        "username", username,
+                        "purpose", "Đặt lại mật khẩu SmartStay",
+                        "otpCode", otp,
+                        "ttlMinutes", 10
+                );
+                rt.postForEntity(notificationServiceUrl + "/api/v1/notifications/internal/email/otp",
+                        new org.springframework.http.HttpEntity<>(body, headers), String.class);
+            } catch (Exception ex) {
+                log.warn("[PASSWORD-RESET] Could not dispatch OTP email via notification-service: {}", ex.getMessage());
+            }
+        });
     }
 
     private record OtpRecord(String code, Instant expiresAt, int attempts) {}
