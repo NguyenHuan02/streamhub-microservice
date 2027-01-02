@@ -274,7 +274,8 @@ flowchart LR
 ### T4.3 Ví Điện tử Host (`SSW-<hostId>-<hash>`), Rút tiền Tự do & Quỹ Sàn
 
 - **Định danh Ví duy nhất:** Mỗi Host có đúng 1 bản ghi `host_account_balances` gắn `wallet_code` điện tử duy nhất theo chuẩn `SSW-<hostId>-<uniqueHash>` đi kèm `host_id`.
-- **Rút tiền Tự do (Self-Service Withdrawal):** Host liên kết nhiều tài khoản ngân hàng (chọn từ danh sách ngân hàng chuẩn Việt Nam) trong trang *Ngân hàng nhận tiền & Hồ sơ Thuế*, và được phép **tạo lệnh rút từ Ví về Ngân hàng ngay lập tức mà không cần Sàn phê duyệt**.
+- **Rút tiền Tự do (Self-Service Withdrawal) & Chống Double-Spend (Atomic SQL):** Host liên kết nhiều tài khoản ngân hàng (chọn từ danh sách ngân hàng chuẩn Việt Nam) trong trang *Ngân hàng nhận tiền & Hồ sơ Thuế*, và được phép **tạo lệnh rút từ Ví về Ngân hàng ngay lập tức mà không cần Sàn phê duyệt**. Để chặn tuyệt đối Race Condition rút vượt số dư khi gửi nhiều yêu cầu đồng thời trên WebFlux, `FinanceService.createSettlement()` thực thi lệnh SQL nguyên tử khóa mức dòng PostgreSQL: `UPDATE host_account_balances SET available_payout_balance = available_payout_balance - :amount WHERE host_id = :hostId AND COALESCE(available_payout_balance, 0) >= :amount` (từ chối ngay nếu `rowsUpdated == 0`).
+- **Cô lập Dữ liệu Chéo Host (Anti-IDOR) & Duyệt Cấp cao Fail-Closed:** `ReactiveJwtAuthFilter` nạp danh tính đã xác thực HMAC/JWT (`userId`, `parentAgentId`, `roles`, `subRole`, `actions`) vào `ServerWebExchange`; mọi API `/host/{hostId}/**`, `/ledger`, `/settlements` bắt buộc kiểm tra `canAccessHost()` (non-Admin bị chặn gọi `PLATFORM_WALLET_PAYOUT`), và `seniorApproveSettlement` áp dụng nghiêm ngặt cơ chế **Fail-Closed** (từ chối `403` nếu thiếu thuộc tính xác thực cấp cao).
 - **Sao kê chuẩn Ngân hàng & Biên lai Điện tử:**
   - Mọi giao dịch nhận tiền từ Sàn, ăn chia No-Show, trừ công nợ, gia hạn gói, rút ngân hàng đều ghi bút toán vào `ledger_transactions` + `finance_journal_entries`/`finance_journal_lines` kèm **Số dư trước giao dịch (`balance_before`)**, **Biến động (`amount`)**, **Số dư sau giao dịch (`balance_after`)**, **Mã đơn tham chiếu (`BK-xxx`)** và xuất được **Biên lai giao dịch điện tử** chuẩn hóa đơn.
 - **Tạo Phiếu Quyết toán Hàng loạt (Batch Settlement):** Trên Admin Finance, ô chọn Đối tác Host mở modal danh sách có tìm kiếm + checkbox chọn nhiều Host cùng lúc; khi xác nhận, Backend sinh **riêng 01 phiếu quyết toán (`settlements`) cho từng Host**.
@@ -410,8 +411,8 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    REQ["HTTP Request từ Client<br/>(Bearer JWT)"] --> STRIP["Bước 1: Strip 12 Spoofable Headers<br/>(X-Auth-User, X-Auth-Roles, X-Auth-SubRole,<br/>X-Auth-Owner-Agent, X-Auth-Actions, X-Gateway-Signature...)"]
-    STRIP --> PUB{"Bước 2: Route thuộc<br/>Public Whitelist?"}
+    REQ["HTTP Request từ Client<br/>(Bearer JWT)"] --> STRIP["Bước 1: Strip 15 Spoofable Headers<br/>(X-Username, X-User-Id, X-User-Role, X-User-Roles,<br/>X-Sub-Role, X-Owner-Agent, X-Parent-Agent-Id, X-Internal-Secret, X-Gateway-Signature...)"]
+    STRIP --> PUB{"Bước 2: Route thuộc<br/>Public Whitelist theo Method?<br/>(Chỉ GET /actuator/health, POST /auth/login...)"}
     PUB -->|"Có"| FWD_PUB["Forward trực tiếp xuống Service"]
     PUB -->|"Không"| VERIFY{"Bước 3: Verify JWT HS512<br/>chữ ký & hạn sử dụng?"}
     VERIFY -->|"Sai / Hết hạn"| R401["Trả về HTTP 401 Unauthorized"]
@@ -458,7 +459,10 @@ sequenceDiagram
 | **Engine Quyền Host & BR-05** | `user-management-service/.../service/AgentRbacService.java` | `ACTION_MODULE_MAP` (`L22–L118`), `resolveEffectiveActions()` / `extractEffectiveActions()` (`L167–L246`), `saveOrUpdateRole()` (`L268–L295`) | Tự động ánh xạ Action → Module, chặn quyền nội bộ sàn rò rỉ sang Agent, kích hoạt `syncPublisher.bumpVersionAndNotify()` sau mỗi lần lưu. |
 | **Ký JWT HS512 (9 Claims)** | `user-management-service/.../security/JwtTokenProvider.java` | `generateToken()` (`L38–L95`) | Ký HS512 chứa 9 claims: `userId`, `roles`, `subRole`, `ownerAgent`, `parentAgentId`, `propertyId`, `propertyName`, `allowedActions`, `allowedModules`. |
 | **Snapshot RBAC & Push Sync** | `user-management-service/.../controller/ApiEndpointPermissionController.java`<br>`.../service/RbacCacheSyncPublisher.java` | `getRbacSnapshot()` (`L59–L86`), CRUD (`L94–L168`)<br>`bumpVersionAndNotify()` (`L26–L77`) | Cung cấp toàn cảnh snapshot JSON (roles + endpoint permissions + version) và đẩy HTTP POST bất đồng bộ kèm `X-Internal-Secret`. |
-| **Gateway Zero-Trust Filter** | `api-gateway/.../filter/JwtAuthenticationGlobalFilter.java` | `filter()` (`order = -100`), Strip 12 headers (`L83–L96`) | Xóa trắng mọi header tin cậy có thể bị client giả mạo, xác thực JWT, đối chiếu quyền Live, ký HMAC trước khi chuyển tiếp. |
+| **Gateway Zero-Trust Filter** | `api-gateway/.../security/JwtAuthenticationGlobalFilter.java` | `filter()` (`order = -100`), Strip 15 headers (`L87–L103`), Whitelist tách rõ `POST`/`GET` | Xóa trắng 15 header tin cậy (`X-User-Role`, `X-Internal-Secret`, `X-Parent-Agent-Id`, `X-Gateway-*`...), đóng public `/permissions/rbac-snapshot`, `/actuator/**`, `PUT /auth/google/config`; truyền `X-Parent-Agent-Id` đã xác thực xuống downstream. |
+| **Chống IDOR, Mass Assignment & Bảo vệ OTP** | `user-management-service/.../controller/UserController.java`<br>`.../service/PasswordResetService.java`<br>`.../controller/AuthController.java` | `updateUser()`, `getPublicUserProfile()`, `requireAdminOrOwnStaff()`<br>`requestPasswordReset()` (`exposeDevOtp=false`)<br>`updateGoogleAuthConfig()` (`ROLE_ADMIN`) | Chặn IDOR & Mass Assignment (`role`, `subRole`, `parentAgentId`, `isActive`, `password`) trên `PUT /users/{id}`; ẩn PII ở `/users/public/{username}`; chặn reset OTP công khai cho `ADMIN` & tắt trả `devOtpCode`; ẩn JWT `[REDACTED]` khỏi log. |
+| **Cô lập Tài chính Chéo Host & Atomic Rút Ví** | `payment-service/.../security/ReactiveJwtAuthFilter.java`<br>`.../controller/FinanceController.java`<br>`.../service/FinanceService.java` | `populateVerifiedAttributes()`, `canAccessHost()`, `seniorApproveSettlement()` (Fail-Closed), `createSettlement()` (Atomic SQL) | Chống IDOR chéo `hostId` trên `/host/{hostId}/**`, `/ledger`, `/settlements`; chặn non-Admin tạo `PLATFORM_WALLET_PAYOUT`; khóa dòng PostgreSQL chống Double-Spend khi rút Ví. |
+| **Bảo vệ Kho Tài liệu Finder** | `finder-service/.../config/FinderGatewayAuthFilter.java`<br>`.../service/FinderServiceImpl.java` | `doFilterInternal()` (HMAC + Admin), `resolveSafePath()` (`toRealPath()`) | Yêu cầu chữ ký HMAC Gateway + quyền `ADMIN` (`SYSTEM_CONFIG_FULL`/`AUDIT_LOG_FULL`) hoặc `X-Internal-Secret`; bỏ `@CrossOrigin("*")`; chống thoát thư mục qua Symlink. |
 | **Gateway Live Policy Cache** | `api-gateway/.../service/RbacPolicyService.java` | `AntPathMatcher` specificity (`L123–L158`), `evaluateAccess()` (`L168–L218`), `resolveLivePolicy()` (`L220–L281`) | Giữ `volatile RbacSnapshot` lock-free; tự động phục hồi với `retryWhileEmpty` (5s) và làm mới định kỳ `scheduledRefresh` (30s). |
 | **Ký & Kiểm tra HMAC-SHA256** | `api-gateway/.../security/GatewaySignatureUtil.java`<br>`api-gateway/.../controller/InternalRbacController.java` | `sign()` (`L18–L36`)<br>`refresh()` (`constantTimeEquals`) | Ký payload `timestamp\|username\|subRole\|ownerAgent\|liveActions\|liveModules` chống sửa đổi header và tấn công replay; so sánh secret hằng số thời gian chống timing attack. |
 
@@ -469,7 +473,10 @@ sequenceDiagram
    - `RbacAuthorizationFilter.java` (`L35–L105`): Nếu thiếu `GATEWAY_VERIFIED`, tự đánh giá quyền trên `ProductRbacPolicyCache` cục bộ.
 2. **`job-service` (Khóa tuyệt đối SuperAdmin):**
    - `SuperAdminAccessGuard.java` (`L27–L88`): Chặn mọi yêu cầu không đi qua Gateway hợp lệ hoặc không có `subRole = SUPER_ADMIN`.
-3. **Frontend Angular (`stay-manager-ui`):**
+3. **`payment-service` & `finder-service` (Zero-Trust Downstream Guards):**
+   - `ReactiveJwtAuthFilter` + `FinanceController`: Xác minh HMAC Gateway / JWT, gắn thuộc tính tin cậy lên `ServerWebExchange`, cưỡng chế cô lập Tenant theo `hostId`/`parentAgentId` và duyệt cấp cao **Fail-Closed**.
+   - `FinderGatewayAuthFilter` + `FinderServiceImpl`: Chặn hoàn toàn truy cập trực tiếp `:8086` không có chữ ký Gateway + quyền `ADMIN`, kết hợp `toRealPath()` chống symlink escape.
+4. **Frontend Angular (`stay-manager-ui`):**
    - `auth.guard.ts` (`authGuard`, `roleGuard`): Chặn truy cập route UI ngay từ trình duyệt dựa trên vai trò, `allowedModules` và `allowedActions`, tự động điều hướng về trang phù hợp khi phiên hết hạn hoặc bị thu hồi quyền.
 
 ---

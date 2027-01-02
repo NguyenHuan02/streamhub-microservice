@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict GZokofC0jzuQwZvOMz1PaF9jb0vm85FKoVx9kpFChkwJpbOBJGm5QPDTxdZ2pUA
+\restrict bBSbTjN27vmPS9DkKzoKWYHe22Yc90c47eATvxrs6gcBfFnbyQIaTFsbmGlcR4W
 
 -- Dumped from database version 15.18 (Homebrew)
 -- Dumped by pg_dump version 15.18 (Homebrew)
@@ -74,7 +74,7 @@ SET default_tablespace = '';
 SET default_table_access_method = heap;
 
 --
--- Name: agent_role_configs; Type: TABLE; Schema: public; Owner: -
+-- Name: agent_role_configs; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.agent_role_configs (
@@ -94,8 +94,10 @@ CREATE TABLE public.agent_role_configs (
 );
 
 
+ALTER TABLE public.agent_role_configs OWNER TO postgres;
+
 --
--- Name: agent_role_configs_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: agent_role_configs_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 CREATE SEQUENCE public.agent_role_configs_id_seq
@@ -106,15 +108,17 @@ CREATE SEQUENCE public.agent_role_configs_id_seq
     CACHE 1;
 
 
+ALTER TABLE public.agent_role_configs_id_seq OWNER TO postgres;
+
 --
--- Name: agent_role_configs_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+-- Name: agent_role_configs_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
 ALTER SEQUENCE public.agent_role_configs_id_seq OWNED BY public.agent_role_configs.id;
 
 
 --
--- Name: agent_upgrade_requests; Type: TABLE; Schema: public; Owner: -
+-- Name: agent_upgrade_requests; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.agent_upgrade_requests (
@@ -138,8 +142,10 @@ CREATE TABLE public.agent_upgrade_requests (
 );
 
 
+ALTER TABLE public.agent_upgrade_requests OWNER TO postgres;
+
 --
--- Name: agent_upgrade_requests_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: agent_upgrade_requests_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 CREATE SEQUENCE public.agent_upgrade_requests_id_seq
@@ -150,15 +156,17 @@ CREATE SEQUENCE public.agent_upgrade_requests_id_seq
     CACHE 1;
 
 
+ALTER TABLE public.agent_upgrade_requests_id_seq OWNER TO postgres;
+
 --
--- Name: agent_upgrade_requests_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+-- Name: agent_upgrade_requests_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
 ALTER SEQUENCE public.agent_upgrade_requests_id_seq OWNED BY public.agent_upgrade_requests.id;
 
 
 --
--- Name: api_endpoint_permissions; Type: TABLE; Schema: public; Owner: -
+-- Name: api_endpoint_permissions; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.api_endpoint_permissions (
@@ -174,8 +182,10 @@ CREATE TABLE public.api_endpoint_permissions (
 );
 
 
+ALTER TABLE public.api_endpoint_permissions OWNER TO postgres;
+
 --
--- Name: api_endpoint_permissions_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: api_endpoint_permissions_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 CREATE SEQUENCE public.api_endpoint_permissions_id_seq
@@ -186,15 +196,17 @@ CREATE SEQUENCE public.api_endpoint_permissions_id_seq
     CACHE 1;
 
 
+ALTER TABLE public.api_endpoint_permissions_id_seq OWNER TO postgres;
+
 --
--- Name: api_endpoint_permissions_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+-- Name: api_endpoint_permissions_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
 ALTER SEQUENCE public.api_endpoint_permissions_id_seq OWNED BY public.api_endpoint_permissions.id;
 
 
 --
--- Name: platform_audit_logs; Type: TABLE; Schema: public; Owner: -
+-- Name: platform_audit_logs; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.platform_audit_logs (
@@ -210,8 +222,10 @@ CREATE TABLE public.platform_audit_logs (
 );
 
 
+ALTER TABLE public.platform_audit_logs OWNER TO postgres;
+
 --
--- Name: platform_audit_logs_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: platform_audit_logs_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 CREATE SEQUENCE public.platform_audit_logs_id_seq
@@ -222,15 +236,17 @@ CREATE SEQUENCE public.platform_audit_logs_id_seq
     CACHE 1;
 
 
+ALTER TABLE public.platform_audit_logs_id_seq OWNER TO postgres;
+
 --
--- Name: platform_audit_logs_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+-- Name: platform_audit_logs_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
 ALTER SEQUENCE public.platform_audit_logs_id_seq OWNED BY public.platform_audit_logs.id;
 
 
 --
--- Name: platform_role_configs; Type: TABLE; Schema: public; Owner: -
+-- Name: platform_role_configs; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.platform_role_configs (
@@ -248,8 +264,10 @@ CREATE TABLE public.platform_role_configs (
 );
 
 
+ALTER TABLE public.platform_role_configs OWNER TO postgres;
+
 --
--- Name: platform_role_configs_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: platform_role_configs_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 CREATE SEQUENCE public.platform_role_configs_id_seq
@@ -260,15 +278,17 @@ CREATE SEQUENCE public.platform_role_configs_id_seq
     CACHE 1;
 
 
+ALTER TABLE public.platform_role_configs_id_seq OWNER TO postgres;
+
 --
--- Name: platform_role_configs_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+-- Name: platform_role_configs_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
 ALTER SEQUENCE public.platform_role_configs_id_seq OWNED BY public.platform_role_configs.id;
 
 
 --
--- Name: users; Type: TABLE; Schema: public; Owner: -
+-- Name: users; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.users (
@@ -307,8 +327,10 @@ CREATE TABLE public.users (
 );
 
 
+ALTER TABLE public.users OWNER TO postgres;
+
 --
--- Name: users_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: users_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 CREATE SEQUENCE public.users_id_seq
@@ -319,15 +341,17 @@ CREATE SEQUENCE public.users_id_seq
     CACHE 1;
 
 
+ALTER TABLE public.users_id_seq OWNER TO postgres;
+
 --
--- Name: users_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+-- Name: users_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
 ALTER SEQUENCE public.users_id_seq OWNED BY public.users.id;
 
 
 --
--- Name: vip_pass_orders; Type: TABLE; Schema: public; Owner: -
+-- Name: vip_pass_orders; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.vip_pass_orders (
@@ -353,8 +377,10 @@ CREATE TABLE public.vip_pass_orders (
 );
 
 
+ALTER TABLE public.vip_pass_orders OWNER TO postgres;
+
 --
--- Name: vip_pass_orders_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: vip_pass_orders_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 CREATE SEQUENCE public.vip_pass_orders_id_seq
@@ -365,15 +391,17 @@ CREATE SEQUENCE public.vip_pass_orders_id_seq
     CACHE 1;
 
 
+ALTER TABLE public.vip_pass_orders_id_seq OWNER TO postgres;
+
 --
--- Name: vip_pass_orders_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+-- Name: vip_pass_orders_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
 ALTER SEQUENCE public.vip_pass_orders_id_seq OWNED BY public.vip_pass_orders.id;
 
 
 --
--- Name: vip_point_transactions; Type: TABLE; Schema: public; Owner: -
+-- Name: vip_point_transactions; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.vip_point_transactions (
@@ -390,8 +418,10 @@ CREATE TABLE public.vip_point_transactions (
 );
 
 
+ALTER TABLE public.vip_point_transactions OWNER TO postgres;
+
 --
--- Name: vip_point_transactions_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: vip_point_transactions_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 CREATE SEQUENCE public.vip_point_transactions_id_seq
@@ -402,15 +432,17 @@ CREATE SEQUENCE public.vip_point_transactions_id_seq
     CACHE 1;
 
 
+ALTER TABLE public.vip_point_transactions_id_seq OWNER TO postgres;
+
 --
--- Name: vip_point_transactions_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+-- Name: vip_point_transactions_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
 ALTER SEQUENCE public.vip_point_transactions_id_seq OWNED BY public.vip_point_transactions.id;
 
 
 --
--- Name: vip_system_configs; Type: TABLE; Schema: public; Owner: -
+-- Name: vip_system_configs; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.vip_system_configs (
@@ -423,64 +455,66 @@ CREATE TABLE public.vip_system_configs (
 );
 
 
+ALTER TABLE public.vip_system_configs OWNER TO postgres;
+
 --
--- Name: agent_role_configs id; Type: DEFAULT; Schema: public; Owner: -
+-- Name: agent_role_configs id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.agent_role_configs ALTER COLUMN id SET DEFAULT nextval('public.agent_role_configs_id_seq'::regclass);
 
 
 --
--- Name: agent_upgrade_requests id; Type: DEFAULT; Schema: public; Owner: -
+-- Name: agent_upgrade_requests id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.agent_upgrade_requests ALTER COLUMN id SET DEFAULT nextval('public.agent_upgrade_requests_id_seq'::regclass);
 
 
 --
--- Name: api_endpoint_permissions id; Type: DEFAULT; Schema: public; Owner: -
+-- Name: api_endpoint_permissions id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.api_endpoint_permissions ALTER COLUMN id SET DEFAULT nextval('public.api_endpoint_permissions_id_seq'::regclass);
 
 
 --
--- Name: platform_audit_logs id; Type: DEFAULT; Schema: public; Owner: -
+-- Name: platform_audit_logs id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.platform_audit_logs ALTER COLUMN id SET DEFAULT nextval('public.platform_audit_logs_id_seq'::regclass);
 
 
 --
--- Name: platform_role_configs id; Type: DEFAULT; Schema: public; Owner: -
+-- Name: platform_role_configs id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.platform_role_configs ALTER COLUMN id SET DEFAULT nextval('public.platform_role_configs_id_seq'::regclass);
 
 
 --
--- Name: users id; Type: DEFAULT; Schema: public; Owner: -
+-- Name: users id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.users ALTER COLUMN id SET DEFAULT nextval('public.users_id_seq'::regclass);
 
 
 --
--- Name: vip_pass_orders id; Type: DEFAULT; Schema: public; Owner: -
+-- Name: vip_pass_orders id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.vip_pass_orders ALTER COLUMN id SET DEFAULT nextval('public.vip_pass_orders_id_seq'::regclass);
 
 
 --
--- Name: vip_point_transactions id; Type: DEFAULT; Schema: public; Owner: -
+-- Name: vip_point_transactions id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.vip_point_transactions ALTER COLUMN id SET DEFAULT nextval('public.vip_point_transactions_id_seq'::regclass);
 
 
 --
--- Data for Name: agent_role_configs; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: agent_role_configs; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
 COPY public.agent_role_configs (id, agent_username, role_code, role_name, description, color, icon, data_scope, allowed_modules, allowed_actions, is_custom, created_at, updated_at) FROM stdin;
@@ -596,7 +630,7 @@ COPY public.agent_role_configs (id, agent_username, role_code, role_name, descri
 
 
 --
--- Data for Name: agent_upgrade_requests; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: agent_upgrade_requests; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
 COPY public.agent_upgrade_requests (id, user_id, username, full_name, email, phone, channel_name, property_name, property_type, city, address, reason, status, admin_note, created_at, updated_at, property_id) FROM stdin;
@@ -610,7 +644,7 @@ COPY public.agent_upgrade_requests (id, user_id, username, full_name, email, pho
 
 
 --
--- Data for Name: api_endpoint_permissions; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: api_endpoint_permissions; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
 COPY public.api_endpoint_permissions (id, http_method, url_pattern, required_action, service_name, description, is_public, created_at, required_module) FROM stdin;
@@ -770,8 +804,6 @@ COPY public.api_endpoint_permissions (id, http_method, url_pattern, required_act
 213	GET	/platform-rbac	AUTHENTICATED	user-service	Xem danh sách vai trò cấp sàn	f	2026-11-24 10:30:03.055332+07	\N
 214	POST	/platform-rbac	SYSTEM_CONFIG_FULL	user-service	Tạo/sửa vai trò cấp sàn	f	2026-11-24 10:30:03.055332+07	\N
 215	DELETE	/platform-rbac/*	SYSTEM_CONFIG_FULL	user-service	Xóa vai trò cấp sàn	f	2026-11-24 10:30:03.055332+07	\N
-216	GET	/permissions/endpoint-map	PUBLIC	user-service	Tải endpoint-map (nội bộ/gateway)	t	2026-11-24 10:30:03.055332+07	\N
-217	GET	/permissions/rbac-snapshot	PUBLIC	user-service	Tải snapshot RBAC toàn hệ thống	t	2026-11-24 10:30:03.055332+07	\N
 218	GET	/permissions/endpoints	SYSTEM_CONFIG_FULL,STAFF_VIEW	user-service	Xem bảng cấu hình API endpoint permissions	f	2026-11-24 10:30:03.055332+07	\N
 219	POST	/permissions/endpoints	SYSTEM_CONFIG_FULL	user-service	Thêm/cập nhật rule API endpoint permission	f	2026-11-24 10:30:03.055332+07	\N
 220	PUT	/permissions/endpoints/*	SYSTEM_CONFIG_FULL	user-service	Cập nhật rule API endpoint permission theo ID	f	2026-11-24 10:30:03.055332+07	\N
@@ -844,6 +876,8 @@ COPY public.api_endpoint_permissions (id, http_method, url_pattern, required_act
 718	POST	/stay-manager/destinations	LOCATION_FULL,CMS_FULL,SYSTEM_CONFIG_FULL	product-service	Admin thêm địa danh tỉnh/thành mới	f	2026-12-27 11:47:35.766886+07	\N
 719	PUT	/stay-manager/destinations/*	LOCATION_FULL,CMS_FULL,SYSTEM_CONFIG_FULL	product-service	Admin cập nhật ảnh đại diện & slogan tỉnh/thành	f	2026-12-27 11:47:35.766886+07	\N
 720	DELETE	/stay-manager/destinations/*	LOCATION_FULL,CMS_FULL,SYSTEM_CONFIG_FULL	product-service	Admin xóa cấu hình địa danh	f	2026-12-27 11:47:35.766886+07	\N
+216	GET	/permissions/endpoint-map	SYSTEM_CONFIG_FULL	user-service	Tải endpoint-map (nội bộ/gateway)	f	2026-11-24 10:30:03.055332+07	\N
+217	GET	/permissions/rbac-snapshot	SYSTEM_CONFIG_FULL	user-service	Tải snapshot RBAC toàn hệ thống	f	2026-11-24 10:30:03.055332+07	\N
 630	GET	/users/vip/tiers	PUBLIC	user-service	Danh sách hạng thành viên & đặc quyền VIP	t	2026-12-13 15:17:17.932624+07	\N
 631	GET	/users/vip/me	AUTHENTICATED	user-service	Xem hồ sơ VIP & điểm thưởng cá nhân	f	2026-12-13 15:17:17.932624+07	\N
 632	POST	/users/vip/sync-bookings	AUTHENTICATED	user-service	Đồng bộ điểm VIP từ lịch sử đặt phòng	f	2026-12-13 15:17:17.932624+07	\N
@@ -865,6 +899,7 @@ COPY public.api_endpoint_permissions (id, http_method, url_pattern, required_act
 690	PUT	/stay-manager/cms/banners/*/order	CMS_FULL,SYSTEM_CONFIG_FULL	product-service	Đổi thứ tự hiển thị banner CMS	f	2026-12-26 13:56:42.431765+07	\N
 715	GET	/stay-manager/public/tax-policy	PUBLIC	product-service	Đọc thuế suất VAT cố định do Quản trị sàn cấu hình	t	2026-12-27 09:59:22.884464+07	\N
 721	POST	/stay-manager/public/traffic/track	CREATE	product-service	Public page visit analytics tracker	t	2026-12-30 17:16:43.364277+07	PUBLIC
+723	PUT	/auth/google/config	SYSTEM_CONFIG_FULL	user-service	Cập nhật Google OAuth Client ID (Chỉ Admin)	f	2027-01-02 13:50:40.648625+07	SETTINGS
 188	POST	/payments	AUTHENTICATED	payment-service	Khởi tạo giao dịch thanh toán	f	2026-11-24 10:30:03.055332+07	\N
 237	GET	/users/search	USER_VIEW,USER_FULL,STAFF_VIEW	user-service	Tìm kiếm tài khoản người dùng	f	2026-11-24 10:30:03.055332+07	\N
 238	GET	/users	USER_VIEW,USER_FULL	user-service	Xem toàn bộ danh sách tài khoản	f	2026-11-24 10:30:03.055332+07	\N
@@ -922,7 +957,7 @@ COPY public.api_endpoint_permissions (id, http_method, url_pattern, required_act
 
 
 --
--- Data for Name: platform_audit_logs; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: platform_audit_logs; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
 COPY public.platform_audit_logs (id, action_type, actor_role, actor_username, created_at, details, ip_address, severity, target_resource) FROM stdin;
@@ -1201,11 +1236,14 @@ COPY public.platform_audit_logs (id, action_type, actor_role, actor_username, cr
 273	LOGIN	SUPER_ADMIN	admin	2027-01-02 12:47:10.851109	Đăng nhập thành công vào hệ thống SmartStay.	127.0.0.1	INFO	auth/login
 274	LOGIN	AGENT_ADMIN	host_danang	2027-01-02 12:48:02.506624	Đăng nhập thành công vào hệ thống SmartStay.	127.0.0.1	INFO	auth/login
 275	LOGIN	SUPER_ADMIN	admin	2027-01-02 12:48:41.405403	Đăng nhập thành công vào hệ thống SmartStay.	127.0.0.1	INFO	auth/login
+276	PASSWORD_RESET_BLOCKED	SUPER_ADMIN	admin	2027-01-02 13:54:52.518244	Từ chối yêu cầu đặt lại mật khẩu công khai cho tài khoản Quản trị viên.	127.0.0.1	CRITICAL	user:admin
+277	GOOGLE_LOGIN	AGENT_ADMIN	nhuan465	2027-01-02 13:56:57.196759	Đăng nhập bằng Email Google (nqhuan2002@gmail.com) thành công.	127.0.0.1	INFO	auth/google
+278	GOOGLE_LOGIN	USER	nguyenvietnhat557	2027-01-02 13:57:14.464218	Đăng nhập bằng Email Google (nguyenvietnhat557@gmail.com) thành công.	127.0.0.1	INFO	auth/google
 \.
 
 
 --
--- Data for Name: platform_role_configs; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: platform_role_configs; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
 COPY public.platform_role_configs (id, role_code, role_name, category, scope, description, color, icon, permissions, created_at, updated_at) FROM stdin;
@@ -1222,7 +1260,7 @@ COPY public.platform_role_configs (id, role_code, role_name, category, scope, de
 
 
 --
--- Data for Name: users; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: users; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
 COPY public.users (id, username, email, password, first_name, last_name, phone_number, birth_date, role, sub_role, permissions, parent_agent_id, property_id, property_name, is_active, is_email_verified, created_at, updated_at, address, identity_card, is_online, last_login, vip_completed_trips, vip_expires_at, vip_points, vip_tier, vip_total_spent, auth_provider, avatar_url, google_id, valid_flag, user_uid) FROM stdin;
@@ -1305,9 +1343,9 @@ COPY public.users (id, username, email, password, first_name, last_name, phone_n
 64	hathanh_ketoan	ketoan.hathanh@smartstay.vn	$2a$10$LaZzID.x.QJxt7mDweFzmeqa475otym/vr5/ESvyoFFp7yN4JSiyy	Thu Hương	Lương	0912007102	1996-05-20	MODERATOR	FINANCE_STAFF	\N	21	7	Hà Thành Grand Hotel	t	t	2026-11-24 14:08:09.116274+07	2026-11-24 14:08:09.116274+07	Số 28 Phố Lý Thường Kiệt, Tổ dân phố 1, Phường Hoàn Kiếm, Thành phố Hà Nội (11024)	001194007102	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	1	9627156637
 67	danang_ketoan	ketoan.danang@smartstay.vn	$2a$10$LaZzID.x.QJxt7mDweFzmeqa475otym/vr5/ESvyoFFp7yN4JSiyy	Kim Ngân	Phan	0905008103	1996-05-20	MODERATOR	FINANCE_STAFF	\N	22	8	Oceania Bay Resort & Spa Đà Nẵng	t	t	2026-11-24 14:08:09.278671+07	2026-11-24 14:08:09.278671+07	Số 268 Đường Võ Nguyên Giáp, Tổ dân phố 2, Phường Sơn Trà, Thành phố Đà Nẵng (50414)	048195008103	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	1	8964872933
 84	nhatrang_report	report.nhatrang@smartstay.vn	$2a$10$LaZzID.x.QJxt7mDweFzmeqa475otym/vr5/ESvyoFFp7yN4JSiyy	Khánh Vy	Lê	0905013105	1996-05-20	MODERATOR	REPORT_STAFF	\N	37	13	Nha Trang Coastal Homestay & Bistro	t	t	2026-11-24 14:08:10.180502+07	2026-11-24 14:08:10.180502+07	Số 72 Đường Trần Phú, Tổ dân phố 1, Phường Nha Trang, Tỉnh Khánh Hoà (57133)	056197013105	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	1	6187900461
-2	nhuan465	nqhuan2002@gmail.com	$2a$10$LaZzID.x.QJxt7mDweFzmeqa475otym/vr5/ESvyoFFp7yN4JSiyy	Nguyễn Quốc	Huân (Chủ Cơ Sở)	\N	\N	MODERATOR	AGENT_ADMIN	PERM_ALL,PERM_AGENT_MANAGEMENT,PERM_STAY_MANAGEMENT,PERM_FINANCE,PERM_STAFF_MANAGEMENT,PERM_BOOKINGS,PERM_ROOMS,PERM_SERVICES_MANAGE,PERM_MAINTENANCE,PERM_CUSTOMERS,PERM_LEASES,PERM_MEDIA,PERM_PROMOTIONS,ANALYTICS_VIEW,ANALYTICS_EXPORT,ROOM_TYPE_VIEW,ROOM_TYPE_CREATE,ROOM_TYPE_EDIT,ROOM_TYPE_DELETE,ROOM_VIEW,ROOM_CREATE,ROOM_EDIT,ROOM_STATUS_CHANGE,ROOM_DELETE,AMENITY_MANAGE,ROOM_MARKETPLACE_POST,STAFF_VIEW,STAFF_CREATE,STAFF_EDIT,STAFF_DELETE,MARKETPLACE_VIEW,MARKETPLACE_EDIT,MARKETPLACE_DELETE,SERVICE_VIEW,SERVICE_ORDER_CREATE,SERVICE_ITEM_CREATE,SERVICE_ITEM_EDIT,SERVICE_ITEM_DELETE,LEASE_VIEW,LEASE_CREATE,LEASE_DELETE,HOUSEKEEPING_VIEW,HOUSEKEEPING_DONE,MAINTENANCE_CREATE,MAINTENANCE_RESOLVE,FINANCE_VIEW,FINANCE_RECEIPT_CREATE,FINANCE_PAYMENT_CREATE,FINANCE_DELETE,CUSTOMER_VIEW,CUSTOMER_CREATE,CUSTOMER_EDIT,CUSTOMER_POLICE,CUSTOMER_DELETE,PRICING_VIEW,PRICING_VOUCHER_CREATE,PRICING_RULE_UPDATE,PRICING_VOUCHER_DELETE,BOOKING_VIEW,BOOKING_CREATE,BOOKING_CHECKIN,BOOKING_CHECKOUT,BOOKING_CANCEL,ANALYTICS_VIEW,ANALYTICS_EXPORT,ROOM_TYPE_VIEW,ROOM_TYPE_CREATE,ROOM_TYPE_EDIT,ROOM_TYPE_DELETE,ROOM_VIEW,ROOM_CREATE,ROOM_EDIT,ROOM_STATUS_CHANGE,ROOM_DELETE,AMENITY_MANAGE,ROOM_MARKETPLACE_POST,STAFF_VIEW,STAFF_CREATE,STAFF_EDIT,STAFF_DELETE,MARKETPLACE_VIEW,MARKETPLACE_EDIT,MARKETPLACE_DELETE,SERVICE_VIEW,SERVICE_ORDER_CREATE,SERVICE_ITEM_CREATE,SERVICE_ITEM_EDIT,SERVICE_ITEM_DELETE,LEASE_VIEW,LEASE_CREATE,LEASE_DELETE,HOUSEKEEPING_VIEW,HOUSEKEEPING_DONE,MAINTENANCE_CREATE,MAINTENANCE_RESOLVE,FINANCE_VIEW,FINANCE_RECEIPT_CREATE,FINANCE_PAYMENT_CREATE,FINANCE_DELETE,CUSTOMER_VIEW,CUSTOMER_CREATE,CUSTOMER_EDIT,CUSTOMER_POLICE,CUSTOMER_DELETE,PRICING_VIEW,PRICING_VOUCHER_CREATE,PRICING_RULE_UPDATE,PRICING_VOUCHER_DELETE,BOOKING_VIEW,BOOKING_CREATE,BOOKING_CHECKIN,BOOKING_CHECKOUT,BOOKING_CANCEL	\N	1	Khách Sạn Mường Thanh Luxury Huế	t	t	2026-09-12 10:31:38.205258+07	2027-01-02 12:15:17.762744+07	Số 56 Đường Lê Lợi, Tổ dân phố 1, Phường Thuận Hoá, Thành phố Huế (49135)	\N	t	2027-01-02 12:15:17.761234	\N	\N	\N	\N	\N	GOOGLE	https://lh3.googleusercontent.com/a/ACg8ocLKbF247T_zJOisGGfDN3f9aDLuXzrO-kzhnUIcfc9_3tuT9w=s96-c	111203751986591187382	1	7102609773
+2	nhuan465	nqhuan2002@gmail.com	$2a$10$LaZzID.x.QJxt7mDweFzmeqa475otym/vr5/ESvyoFFp7yN4JSiyy	Nguyễn Quốc	Huân (Chủ Cơ Sở)	\N	\N	MODERATOR	AGENT_ADMIN	PERM_ALL,PERM_AGENT_MANAGEMENT,PERM_STAY_MANAGEMENT,PERM_FINANCE,PERM_STAFF_MANAGEMENT,PERM_BOOKINGS,PERM_ROOMS,PERM_SERVICES_MANAGE,PERM_MAINTENANCE,PERM_CUSTOMERS,PERM_LEASES,PERM_MEDIA,PERM_PROMOTIONS,ANALYTICS_VIEW,ANALYTICS_EXPORT,ROOM_TYPE_VIEW,ROOM_TYPE_CREATE,ROOM_TYPE_EDIT,ROOM_TYPE_DELETE,ROOM_VIEW,ROOM_CREATE,ROOM_EDIT,ROOM_STATUS_CHANGE,ROOM_DELETE,AMENITY_MANAGE,ROOM_MARKETPLACE_POST,STAFF_VIEW,STAFF_CREATE,STAFF_EDIT,STAFF_DELETE,MARKETPLACE_VIEW,MARKETPLACE_EDIT,MARKETPLACE_DELETE,SERVICE_VIEW,SERVICE_ORDER_CREATE,SERVICE_ITEM_CREATE,SERVICE_ITEM_EDIT,SERVICE_ITEM_DELETE,LEASE_VIEW,LEASE_CREATE,LEASE_DELETE,HOUSEKEEPING_VIEW,HOUSEKEEPING_DONE,MAINTENANCE_CREATE,MAINTENANCE_RESOLVE,FINANCE_VIEW,FINANCE_RECEIPT_CREATE,FINANCE_PAYMENT_CREATE,FINANCE_DELETE,CUSTOMER_VIEW,CUSTOMER_CREATE,CUSTOMER_EDIT,CUSTOMER_POLICE,CUSTOMER_DELETE,PRICING_VIEW,PRICING_VOUCHER_CREATE,PRICING_RULE_UPDATE,PRICING_VOUCHER_DELETE,BOOKING_VIEW,BOOKING_CREATE,BOOKING_CHECKIN,BOOKING_CHECKOUT,BOOKING_CANCEL,ANALYTICS_VIEW,ANALYTICS_EXPORT,ROOM_TYPE_VIEW,ROOM_TYPE_CREATE,ROOM_TYPE_EDIT,ROOM_TYPE_DELETE,ROOM_VIEW,ROOM_CREATE,ROOM_EDIT,ROOM_STATUS_CHANGE,ROOM_DELETE,AMENITY_MANAGE,ROOM_MARKETPLACE_POST,STAFF_VIEW,STAFF_CREATE,STAFF_EDIT,STAFF_DELETE,MARKETPLACE_VIEW,MARKETPLACE_EDIT,MARKETPLACE_DELETE,SERVICE_VIEW,SERVICE_ORDER_CREATE,SERVICE_ITEM_CREATE,SERVICE_ITEM_EDIT,SERVICE_ITEM_DELETE,LEASE_VIEW,LEASE_CREATE,LEASE_DELETE,HOUSEKEEPING_VIEW,HOUSEKEEPING_DONE,MAINTENANCE_CREATE,MAINTENANCE_RESOLVE,FINANCE_VIEW,FINANCE_RECEIPT_CREATE,FINANCE_PAYMENT_CREATE,FINANCE_DELETE,CUSTOMER_VIEW,CUSTOMER_CREATE,CUSTOMER_EDIT,CUSTOMER_POLICE,CUSTOMER_DELETE,PRICING_VIEW,PRICING_VOUCHER_CREATE,PRICING_RULE_UPDATE,PRICING_VOUCHER_DELETE,BOOKING_VIEW,BOOKING_CREATE,BOOKING_CHECKIN,BOOKING_CHECKOUT,BOOKING_CANCEL	\N	1	Khách Sạn Mường Thanh Luxury Huế	t	t	2026-09-12 10:31:38.205258+07	2027-01-02 13:57:03.509303+07	Số 56 Đường Lê Lợi, Tổ dân phố 1, Phường Thuận Hoá, Thành phố Huế (49135)	\N	f	2027-01-02 13:56:57.171641	\N	\N	\N	\N	\N	GOOGLE	https://lh3.googleusercontent.com/a/ACg8ocLKbF247T_zJOisGGfDN3f9aDLuXzrO-kzhnUIcfc9_3tuT9w=s96-c	111203751986591187382	1	7102609773
 95	sysadmin	sysadmin@smartstay.vn	$2a$10$LaZzID.x.QJxt7mDweFzmeqa475otym/vr5/ESvyoFFp7yN4JSiyy	Trần Minh	Khôi	0901000002	\N	ADMIN	SYSTEM_ADMIN	USER_FULL,AGENT_FULL,PROPERTY_VIEW,ROOM_VIEW,BOOKING_VIEW,REPORT_VIEW,AUDIT_LOG_FULL,SYSTEM_CONFIG_FULL,AI_ENGINE_FULL,SYSTEM_FINDER_FULL,STAFF_VIEW,STAFF_CREATE,STAFF_EDIT,STAFF_DELETE	\N	\N	\N	t	t	2026-12-26 12:10:10.156022+07	2026-12-26 13:33:32.333116+07	\N	\N	t	2026-12-26 13:33:32.332049	0	\N	0	MEMBER	0.00	LOCAL	\N	\N	1	5106662125
-86	nguyenvietnhat557	nguyenvietnhat557@gmail.com	$2a$10$FrVyor0MXKtjDEqQIVYsMOTBL1088aj9mdExV02fDalgFJIrfukjS	nhật	nguyễn	\N	\N	USER	USER	\N	\N	\N	nhật Residence	t	t	2026-12-13 15:55:10.964749+07	2026-12-26 14:55:41.961919+07	\N	\N	f	2026-12-26 11:50:21.622319	0	2027-03-19 12:51:04.408766	400	SILVER	0.00	GOOGLE	https://lh3.googleusercontent.com/a/ACg8ocI4CBOFpV-PHArWC1uwOTAG3s6Ov8qDsVLiwFKSa32lAH9Guw=s96-c	111312951954081614737	1	3333132102
+86	nguyenvietnhat557	nguyenvietnhat557@gmail.com	$2a$10$FrVyor0MXKtjDEqQIVYsMOTBL1088aj9mdExV02fDalgFJIrfukjS	nhật	nguyễn	\N	\N	USER	USER	\N	\N	\N	nhật Residence	t	t	2026-12-13 15:55:10.964749+07	2027-01-02 13:57:14.451769+07	\N	\N	t	2027-01-02 13:57:14.445088	0	2027-03-19 12:51:04.408766	400	SILVER	0.00	GOOGLE	https://lh3.googleusercontent.com/a/ACg8ocI4CBOFpV-PHArWC1uwOTAG3s6Ov8qDsVLiwFKSa32lAH9Guw=s96-c	111312951954081614737	1	3333132102
 26	saigon_manager	manager.saigon@smartstay.vn	$2a$10$LaZzID.x.QJxt7mDweFzmeqa475otym/vr5/ESvyoFFp7yN4JSiyy	Hoàng Phúc	Phạm	0909223344	1994-06-15	MODERATOR	PROPERTY_MANAGER	\N	25	9	Saigon Skyline Serviced Residence	t	t	2026-11-24 13:42:32.399149+07	2026-11-24 13:42:32.399149+07	Số 142 Đường Lê Lợi, Tổ dân phố 1, Phường Bến Thành, Thành phố Hồ Chí Minh (71009)	079092007721	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	1	6308237402
 97	financeadmin	finance@smartstay.vn	$2a$10$LaZzID.x.QJxt7mDweFzmeqa475otym/vr5/ESvyoFFp7yN4JSiyy	Phạm Hoàng	Nam	0901000004	\N	ADMIN	FINANCE_ADMIN	USER_VIEW,AGENT_VIEW,PROPERTY_VIEW,BOOKING_VIEW,FINANCE_VIEW,PAYMENT_FULL,COMMISSION_FULL,SETTLEMENT_FULL,VIP_LOYALTY_FULL,SUPPORT_VIEW,REPORT_FULL,ANALYTICS_VIEW,ANALYTICS_EXPORT	\N	\N	\N	t	t	2026-12-26 12:10:10.156022+07	2026-12-26 12:13:47.732721+07	\N	\N	t	2026-12-26 12:13:47.732244	0	\N	0	MEMBER	0.00	LOCAL	\N	\N	1	5106662127
 108	host_caobang_bangioc	host_caobang_bangioc@smartstay.vn	$2a$10$LaZzID.x.QJxt7mDweFzmeqa475otym/vr5/ESvyoFFp7yN4JSiyy	Kiên	Nông	0912301008	\N	MODERATOR	AGENT_ADMIN	\N	\N	21	Bản Giốc Waterfall Heritage Lodge	t	t	2026-12-27 10:13:09.461104+07	2026-12-27 10:13:09.461104+07	Xã Đàm Thủy, Trùng Khánh, Cao Bằng	\N	\N	\N	\N	\N	\N	\N	\N	LOCAL	\N	\N	1	7017330659
@@ -1342,7 +1380,7 @@ COPY public.users (id, username, email, password, first_name, last_name, phone_n
 
 
 --
--- Data for Name: vip_pass_orders; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: vip_pass_orders; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
 COPY public.vip_pass_orders (id, admin_note, bonus_points, created_at, duration_months, full_name, order_code, pass_code, pass_name, payment_method, price_vnd, reviewed_at, reviewed_by, status, target_tier, transfer_reference, updated_at, user_id, username) FROM stdin;
@@ -1352,7 +1390,7 @@ COPY public.vip_pass_orders (id, admin_note, bonus_points, created_at, duration_
 
 
 --
--- Data for Name: vip_point_transactions; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: vip_point_transactions; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
 COPY public.vip_point_transactions (id, balance_after, created_at, description, points_delta, reference_code, tier_after, tx_type, user_id, username) FROM stdin;
@@ -1363,7 +1401,7 @@ COPY public.vip_point_transactions (id, balance_after, created_at, description, 
 
 
 --
--- Data for Name: vip_system_configs; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: vip_system_configs; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
 COPY public.vip_system_configs (id, global_max_discount_percent, passes_json, tiers_json, updated_at, updated_by) FROM stdin;
@@ -1371,63 +1409,63 @@ COPY public.vip_system_configs (id, global_max_discount_percent, passes_json, ti
 
 
 --
--- Name: agent_role_configs_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+-- Name: agent_role_configs_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
 SELECT pg_catalog.setval('public.agent_role_configs_id_seq', 276, true);
 
 
 --
--- Name: agent_upgrade_requests_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+-- Name: agent_upgrade_requests_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
 SELECT pg_catalog.setval('public.agent_upgrade_requests_id_seq', 7, true);
 
 
 --
--- Name: api_endpoint_permissions_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+-- Name: api_endpoint_permissions_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.api_endpoint_permissions_id_seq', 722, true);
-
-
---
--- Name: platform_audit_logs_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
---
-
-SELECT pg_catalog.setval('public.platform_audit_logs_id_seq', 275, true);
+SELECT pg_catalog.setval('public.api_endpoint_permissions_id_seq', 723, true);
 
 
 --
--- Name: platform_role_configs_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+-- Name: platform_audit_logs_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.platform_audit_logs_id_seq', 278, true);
+
+
+--
+-- Name: platform_role_configs_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
 SELECT pg_catalog.setval('public.platform_role_configs_id_seq', 16, true);
 
 
 --
--- Name: users_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+-- Name: users_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
 SELECT pg_catalog.setval('public.users_id_seq', 127, true);
 
 
 --
--- Name: vip_pass_orders_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+-- Name: vip_pass_orders_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
 SELECT pg_catalog.setval('public.vip_pass_orders_id_seq', 2, true);
 
 
 --
--- Name: vip_point_transactions_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+-- Name: vip_point_transactions_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
 SELECT pg_catalog.setval('public.vip_point_transactions_id_seq', 4, true);
 
 
 --
--- Name: agent_role_configs agent_role_configs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: agent_role_configs agent_role_configs_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.agent_role_configs
@@ -1435,7 +1473,7 @@ ALTER TABLE ONLY public.agent_role_configs
 
 
 --
--- Name: agent_upgrade_requests agent_upgrade_requests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: agent_upgrade_requests agent_upgrade_requests_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.agent_upgrade_requests
@@ -1443,7 +1481,7 @@ ALTER TABLE ONLY public.agent_upgrade_requests
 
 
 --
--- Name: api_endpoint_permissions api_endpoint_permissions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: api_endpoint_permissions api_endpoint_permissions_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.api_endpoint_permissions
@@ -1451,7 +1489,7 @@ ALTER TABLE ONLY public.api_endpoint_permissions
 
 
 --
--- Name: platform_audit_logs platform_audit_logs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: platform_audit_logs platform_audit_logs_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.platform_audit_logs
@@ -1459,7 +1497,7 @@ ALTER TABLE ONLY public.platform_audit_logs
 
 
 --
--- Name: platform_role_configs platform_role_configs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: platform_role_configs platform_role_configs_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.platform_role_configs
@@ -1467,7 +1505,7 @@ ALTER TABLE ONLY public.platform_role_configs
 
 
 --
--- Name: platform_role_configs platform_role_configs_role_code_key; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: platform_role_configs platform_role_configs_role_code_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.platform_role_configs
@@ -1475,7 +1513,7 @@ ALTER TABLE ONLY public.platform_role_configs
 
 
 --
--- Name: agent_role_configs uk4fjtjvqt9byh6p0qvlreq16s3; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: agent_role_configs uk4fjtjvqt9byh6p0qvlreq16s3; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.agent_role_configs
@@ -1483,7 +1521,7 @@ ALTER TABLE ONLY public.agent_role_configs
 
 
 --
--- Name: users uk_ovh8xmu9ac27t18m56gri58i1; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: users uk_ovh8xmu9ac27t18m56gri58i1; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.users
@@ -1491,7 +1529,7 @@ ALTER TABLE ONLY public.users
 
 
 --
--- Name: vip_pass_orders uk_r4wj7r35tl5v02arjxjt3fpcq; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: vip_pass_orders uk_r4wj7r35tl5v02arjxjt3fpcq; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.vip_pass_orders
@@ -1499,7 +1537,7 @@ ALTER TABLE ONLY public.vip_pass_orders
 
 
 --
--- Name: users uk_tj2h5vc6dtaykgewbkfj2qdvq; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: users uk_tj2h5vc6dtaykgewbkfj2qdvq; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.users
@@ -1507,7 +1545,7 @@ ALTER TABLE ONLY public.users
 
 
 --
--- Name: api_endpoint_permissions ukhynxbgl8b4pwpsewc4c81g8sw; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: api_endpoint_permissions ukhynxbgl8b4pwpsewc4c81g8sw; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.api_endpoint_permissions
@@ -1515,7 +1553,7 @@ ALTER TABLE ONLY public.api_endpoint_permissions
 
 
 --
--- Name: agent_role_configs uq_agent_role_master; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: agent_role_configs uq_agent_role_master; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.agent_role_configs
@@ -1523,7 +1561,7 @@ ALTER TABLE ONLY public.agent_role_configs
 
 
 --
--- Name: api_endpoint_permissions uq_endpoint_permission; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: api_endpoint_permissions uq_endpoint_permission; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.api_endpoint_permissions
@@ -1531,7 +1569,7 @@ ALTER TABLE ONLY public.api_endpoint_permissions
 
 
 --
--- Name: users users_email_key; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: users users_email_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.users
@@ -1539,7 +1577,7 @@ ALTER TABLE ONLY public.users
 
 
 --
--- Name: users users_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: users users_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.users
@@ -1547,7 +1585,7 @@ ALTER TABLE ONLY public.users
 
 
 --
--- Name: users users_username_key; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: users users_username_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.users
@@ -1555,7 +1593,7 @@ ALTER TABLE ONLY public.users
 
 
 --
--- Name: vip_pass_orders vip_pass_orders_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: vip_pass_orders vip_pass_orders_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.vip_pass_orders
@@ -1563,7 +1601,7 @@ ALTER TABLE ONLY public.vip_pass_orders
 
 
 --
--- Name: vip_point_transactions vip_point_transactions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: vip_point_transactions vip_point_transactions_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.vip_point_transactions
@@ -1571,7 +1609,7 @@ ALTER TABLE ONLY public.vip_point_transactions
 
 
 --
--- Name: vip_system_configs vip_system_configs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: vip_system_configs vip_system_configs_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.vip_system_configs
@@ -1579,49 +1617,49 @@ ALTER TABLE ONLY public.vip_system_configs
 
 
 --
--- Name: idx_plat_audit_actor; Type: INDEX; Schema: public; Owner: -
+-- Name: idx_plat_audit_actor; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX idx_plat_audit_actor ON public.platform_audit_logs USING btree (actor_username);
 
 
 --
--- Name: idx_plat_audit_created; Type: INDEX; Schema: public; Owner: -
+-- Name: idx_plat_audit_created; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX idx_plat_audit_created ON public.platform_audit_logs USING btree (created_at);
 
 
 --
--- Name: idx_plat_audit_severity; Type: INDEX; Schema: public; Owner: -
+-- Name: idx_plat_audit_severity; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX idx_plat_audit_severity ON public.platform_audit_logs USING btree (severity);
 
 
 --
--- Name: idx_upgrade_req_status; Type: INDEX; Schema: public; Owner: -
+-- Name: idx_upgrade_req_status; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX idx_upgrade_req_status ON public.agent_upgrade_requests USING btree (status);
 
 
 --
--- Name: idx_users_email; Type: INDEX; Schema: public; Owner: -
+-- Name: idx_users_email; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX idx_users_email ON public.users USING btree (email);
 
 
 --
--- Name: idx_users_username; Type: INDEX; Schema: public; Owner: -
+-- Name: idx_users_username; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX idx_users_username ON public.users USING btree (username);
 
 
 --
--- Name: users users_parent_agent_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: users users_parent_agent_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.users
@@ -1632,5 +1670,5 @@ ALTER TABLE ONLY public.users
 -- PostgreSQL database dump complete
 --
 
-\unrestrict GZokofC0jzuQwZvOMz1PaF9jb0vm85FKoVx9kpFChkwJpbOBJGm5QPDTxdZ2pUA
+\unrestrict bBSbTjN27vmPS9DkKzoKWYHe22Yc90c47eATvxrs6gcBfFnbyQIaTFsbmGlcR4W
 
