@@ -161,10 +161,12 @@ public class InvoiceReceiptArchiveService {
         return res;
     }
 
+    public record ArchivedReceiptDownload(String fileName, String htmlContent) {}
+
     /**
-     * Loads the archived HTML receipt content for re-printing from Finder storage.
+     * Loads the archived HTML receipt content + exact unique filename for direct download from Finder storage.
      */
-    public String loadArchivedReceiptHtml(Long invoiceId) {
+    public ArchivedReceiptDownload loadArchivedReceiptForDownload(Long invoiceId) {
         Invoice invoice = invoiceRepository.findById(invoiceId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy biên lai #" + invoiceId));
         if (!StringUtils.hasText(invoice.getReceiptFilePath())) {
@@ -178,13 +180,27 @@ public class InvoiceReceiptArchiveService {
         Path root = Paths.get(invoicesBaseDir).toAbsolutePath().normalize();
         Path file = root.resolve(rel.substring("/invoices/".length())).normalize();
         if (!file.startsWith(root) || !Files.exists(file)) {
-            throw new IllegalArgumentException("Không tìm thấy tệp biên lai trong kho Finder: " + rel);
+            // Re-archive gracefully if file was manually removed from disk
+            Invoice reArchived = archiveInvoiceAutomatically(invoice, null, null, null);
+            if (reArchived == null || !StringUtils.hasText(reArchived.getReceiptFilePath())) {
+                throw new IllegalArgumentException("Không tìm thấy tệp biên lai trong kho Finder: " + rel);
+            }
+            invoice = reArchived;
+            file = root.resolve(invoice.getReceiptFilePath().substring("/invoices/".length())).normalize();
         }
         try {
-            return Files.readString(file, StandardCharsets.UTF_8);
+            String html = Files.readString(file, StandardCharsets.UTF_8);
+            String fileName = StringUtils.hasText(invoice.getReceiptFileName())
+                    ? invoice.getReceiptFileName()
+                    : file.getFileName().toString();
+            return new ArchivedReceiptDownload(fileName, html);
         } catch (IOException e) {
             throw new IllegalStateException("Không thể đọc tệp biên lai: " + e.getMessage(), e);
         }
+    }
+
+    public String loadArchivedReceiptHtml(Long invoiceId) {
+        return loadArchivedReceiptForDownload(invoiceId).htmlContent();
     }
 
     private Invoice writeAndPersistReceipt(Invoice invoice, String customerName, String receiptNumber, String html) {

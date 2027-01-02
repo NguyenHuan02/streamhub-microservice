@@ -36,7 +36,7 @@ spring:
               - PATCH
               - HEAD
             allowedHeaders: "*"
-            exposedHeaders: "Authorization,Content-Type,Accept,X-Requested-With,X-Username,X-User-Id"
+            exposedHeaders: "Authorization,Content-Type,Accept,X-Requested-With,X-Username,X-User-Id,Content-Disposition,X-Receipt-Filename"
             allowCredentials: true
       routes:
         - id: user-management-service

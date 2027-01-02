@@ -691,10 +691,13 @@ public class StayManagerController {
 
     @GetMapping(value = "/invoices/{invoiceId}/receipt-file", produces = "text/html;charset=UTF-8")
     public ResponseEntity<String> getArchivedInvoiceReceiptFile(@PathVariable Long invoiceId) {
-        String html = invoiceReceiptArchiveService.loadArchivedReceiptHtml(invoiceId);
+        var dl = invoiceReceiptArchiveService.loadArchivedReceiptForDownload(invoiceId);
         return ResponseEntity.ok()
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"" + dl.fileName() + "\"")
+                .header("X-Receipt-Filename", dl.fileName())
                 .contentType(org.springframework.http.MediaType.parseMediaType("text/html;charset=UTF-8"))
-                .body(html);
+                .body(dl.htmlContent());
     }
 
     // ==========================================
