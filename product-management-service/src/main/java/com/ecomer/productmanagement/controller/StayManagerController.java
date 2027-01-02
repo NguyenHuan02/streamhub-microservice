@@ -677,27 +677,22 @@ public class StayManagerController {
     public ResponseEntity<Map<String, Object>> archiveInvoiceReceipt(
             @RequestBody Map<String, Object> body,
             HttpServletRequest request) {
-        Long invoiceId = body != null && body.get("invoiceId") instanceof Number n ? n.longValue() : null;
         Long bookingId = body != null && body.get("bookingId") instanceof Number n ? n.longValue() : null;
         if (bookingId != null) {
             ownershipGuard.requireBookingAccess(request, bookingId);
         }
-        String customerName = body != null && body.get("customerName") != null ? body.get("customerName").toString() : null;
-        String receiptNumber = body != null && body.get("receiptNumber") != null ? body.get("receiptNumber").toString() : null;
-        String htmlContent = body != null && body.get("htmlContent") != null ? body.get("htmlContent").toString() : null;
-        return ResponseEntity.ok(invoiceReceiptArchiveService.archiveReceiptFromUi(
-                invoiceId, bookingId, customerName, receiptNumber, htmlContent));
+        return ResponseEntity.ok(invoiceReceiptArchiveService.archiveReceiptFromUi(body));
     }
 
-    @GetMapping(value = "/invoices/{invoiceId}/receipt-file", produces = "text/html;charset=UTF-8")
-    public ResponseEntity<String> getArchivedInvoiceReceiptFile(@PathVariable Long invoiceId) {
+    @GetMapping(value = "/invoices/{invoiceId}/receipt-file", produces = org.springframework.http.MediaType.APPLICATION_PDF_VALUE)
+    public ResponseEntity<byte[]> getArchivedInvoiceReceiptFile(@PathVariable Long invoiceId) {
         var dl = invoiceReceiptArchiveService.loadArchivedReceiptForDownload(invoiceId);
         return ResponseEntity.ok()
                 .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION,
                         "attachment; filename=\"" + dl.fileName() + "\"")
                 .header("X-Receipt-Filename", dl.fileName())
-                .contentType(org.springframework.http.MediaType.parseMediaType("text/html;charset=UTF-8"))
-                .body(dl.htmlContent());
+                .contentType(org.springframework.http.MediaType.APPLICATION_PDF)
+                .body(dl.pdfBytes());
     }
 
     // ==========================================
