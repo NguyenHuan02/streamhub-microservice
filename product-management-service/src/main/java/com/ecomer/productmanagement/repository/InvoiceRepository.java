@@ -8,6 +8,7 @@ import java.util.List;
 
 @Repository
 public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
+    List<Invoice> findByBookingId(Long bookingId);
     List<Invoice> findByRoomId(Long roomId);
     List<Invoice> findByStatus(String status);
     List<Invoice> findByBillingMonth(String billingMonth);

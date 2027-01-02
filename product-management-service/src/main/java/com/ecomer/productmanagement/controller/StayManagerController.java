@@ -27,6 +27,7 @@ public class StayManagerController {
     private final com.ecomer.productmanagement.service.HomeFeedRankingService homeFeedRankingService;
     private final org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
     private final com.ecomer.productmanagement.security.PropertyOwnershipGuard ownershipGuard;
+    private final com.ecomer.productmanagement.service.InvoiceReceiptArchiveService invoiceReceiptArchiveService;
 
     @GetMapping("/public/tax-policy")
     public ResponseEntity<Map<String, Object>> getPublicTaxPolicy() {
@@ -670,6 +671,30 @@ public class StayManagerController {
     @PostMapping("/invoices")
     public ResponseEntity<Invoice> createInvoice(@RequestBody Invoice invoice) {
         return ResponseEntity.ok(stayManagerService.createInvoice(invoice));
+    }
+
+    @PostMapping("/invoices/archive-receipt")
+    public ResponseEntity<Map<String, Object>> archiveInvoiceReceipt(
+            @RequestBody Map<String, Object> body,
+            HttpServletRequest request) {
+        Long invoiceId = body != null && body.get("invoiceId") instanceof Number n ? n.longValue() : null;
+        Long bookingId = body != null && body.get("bookingId") instanceof Number n ? n.longValue() : null;
+        if (bookingId != null) {
+            ownershipGuard.requireBookingAccess(request, bookingId);
+        }
+        String customerName = body != null && body.get("customerName") != null ? body.get("customerName").toString() : null;
+        String receiptNumber = body != null && body.get("receiptNumber") != null ? body.get("receiptNumber").toString() : null;
+        String htmlContent = body != null && body.get("htmlContent") != null ? body.get("htmlContent").toString() : null;
+        return ResponseEntity.ok(invoiceReceiptArchiveService.archiveReceiptFromUi(
+                invoiceId, bookingId, customerName, receiptNumber, htmlContent));
+    }
+
+    @GetMapping(value = "/invoices/{invoiceId}/receipt-file", produces = "text/html;charset=UTF-8")
+    public ResponseEntity<String> getArchivedInvoiceReceiptFile(@PathVariable Long invoiceId) {
+        String html = invoiceReceiptArchiveService.loadArchivedReceiptHtml(invoiceId);
+        return ResponseEntity.ok()
+                .contentType(org.springframework.http.MediaType.parseMediaType("text/html;charset=UTF-8"))
+                .body(html);
     }
 
     // ==========================================

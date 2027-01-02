@@ -120,7 +120,7 @@ public class FinderServiceImpl implements FinderService {
 
     @PostConstruct
     public void initDefaultStructure() {
-        List<String> baseDirs = List.of("/logs", "/uploads", "/backups", "/configs", "/temp", "/job-storage");
+        List<String> baseDirs = List.of("/logs", "/uploads", "/backups", "/configs", "/temp", "/job-storage", "/invoices", "/documents", "/reports");
         for (String d : baseDirs) {
             try {
                 Files.createDirectories(resolveSafePath(d));

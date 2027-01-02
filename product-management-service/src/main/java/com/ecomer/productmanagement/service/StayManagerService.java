@@ -54,6 +54,7 @@ public class StayManagerService {
     private final DirectNotificationDispatcher directNotificationDispatcher;
     private final SuspendedOwnerVisibilityService suspendedOwnerVisibilityService;
     private final MediaStorageService mediaStorageService;
+    private final InvoiceReceiptArchiveService invoiceReceiptArchiveService;
     private final org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
 
     private BigDecimal getPlatformVatRate() {
@@ -2581,6 +2582,19 @@ public class StayManagerService {
                 "Khách trả phòng & thanh toán hóa đơn — cần dọn dẹp chuẩn bị đón khách mới");
 
         Invoice saved = invoiceRepository.save(invoice);
+        try {
+            Property archiveProp = saved.getPropertyId() != null
+                    ? propertyRepository.findById(saved.getPropertyId()).orElse(null) : null;
+            Customer archiveCust = saved.getCustomerId() != null
+                    ? customerRepository.findById(saved.getCustomerId()).orElse(null) : null;
+            Invoice archived = invoiceReceiptArchiveService.archiveInvoiceAutomatically(
+                    saved, archiveProp, archiveCust, checkedOutBooking);
+            if (archived != null) {
+                saved = archived;
+            }
+        } catch (Exception ex) {
+            log.warn("Could not auto-archive receipt HTML for invoice #{}: {}", saved.getId(), ex.getMessage());
+        }
         roomAuditLogService.recordManualEvent(
                 resolveAuditPropertyId(saved.getPropertyId(), saved.getAgentId(), saved.getRoomNumber()),
                 room.getId(), room.getRoomNumber(), saved.getBookingId(),

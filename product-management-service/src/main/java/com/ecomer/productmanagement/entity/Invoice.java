@@ -123,6 +123,18 @@ public class Invoice {
     @Column(name = "updated_by_user")
     private String updatedByUser;
 
+    @Column(name = "receipt_number", length = 64)
+    private String receiptNumber;
+
+    @Column(name = "receipt_file_name", length = 255, unique = true)
+    private String receiptFileName;
+
+    @Column(name = "receipt_file_path", length = 512)
+    private String receiptFilePath;
+
+    @Column(name = "receipt_archived_at")
+    private LocalDateTime receiptArchivedAt;
+
     @Column(name = "created_at", insertable = false, updatable = false)
     private LocalDateTime createdAt;
 }
