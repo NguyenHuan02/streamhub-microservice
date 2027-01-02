@@ -3,14 +3,18 @@ package com.streamhub.payment.controller;
 import com.streamhub.payment.dto.*;
 import com.streamhub.payment.dto.FinanceRequests.*;
 import com.streamhub.payment.model.*;
+import com.streamhub.payment.security.ReactiveJwtAuthFilter;
 import com.streamhub.payment.service.FeeTaxConfigService;
 import com.streamhub.payment.service.FinanceArchitectureService;
 import com.streamhub.payment.service.FinanceService;
 import com.streamhub.payment.service.PlatformSettingsService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -51,6 +55,42 @@ public class FinanceController {
         return financeService.getAdminDashboard().map(ResponseEntity::ok);
     }
 
+    private boolean isPlatformAdmin(ServerWebExchange exchange) {
+        return exchange != null && Boolean.TRUE.equals(exchange.getAttribute(ReactiveJwtAuthFilter.ATTR_IS_PLATFORM_ADMIN));
+    }
+
+    private String verifiedAttr(ServerWebExchange exchange, String key) {
+        if (exchange == null) return "";
+        Object val = exchange.getAttribute(key);
+        return val != null ? val.toString().trim() : "";
+    }
+
+    private String resolveCallerHostId(ServerWebExchange exchange) {
+        String parentAgentId = verifiedAttr(exchange, ReactiveJwtAuthFilter.ATTR_VERIFIED_PARENT_AGENT_ID);
+        if (!parentAgentId.isBlank()) {
+            return parentAgentId;
+        }
+        return verifiedAttr(exchange, ReactiveJwtAuthFilter.ATTR_VERIFIED_USER_ID);
+    }
+
+    private boolean canAccessHost(ServerWebExchange exchange, String targetHostId) {
+        if (isPlatformAdmin(exchange)) {
+            return true;
+        }
+        if (targetHostId == null || targetHostId.isBlank()) {
+            return false;
+        }
+        String cleanTarget = targetHostId.trim();
+        String callerHostId = resolveCallerHostId(exchange);
+        String callerUserId = verifiedAttr(exchange, ReactiveJwtAuthFilter.ATTR_VERIFIED_USER_ID);
+        String callerOwner = verifiedAttr(exchange, ReactiveJwtAuthFilter.ATTR_VERIFIED_OWNER_AGENT);
+        String callerUser = verifiedAttr(exchange, ReactiveJwtAuthFilter.ATTR_VERIFIED_USERNAME);
+        return (!callerHostId.isBlank() && cleanTarget.equals(callerHostId))
+                || (!callerUserId.isBlank() && cleanTarget.equals(callerUserId))
+                || (!callerOwner.isBlank() && cleanTarget.equalsIgnoreCase(callerOwner))
+                || (!callerUser.isBlank() && cleanTarget.equalsIgnoreCase(callerUser));
+    }
+
     // Host Dashboard & Wallet Summary
     @GetMapping("/host/{hostId}/dashboard")
     public Mono<ResponseEntity<HostFinanceDashboardDTO>> getHostDashboard(
@@ -60,8 +100,14 @@ public class FinanceController {
             @RequestParam(required = false) String scheduleDateFrom,
             @RequestParam(required = false) String scheduleDateTo,
             @RequestParam(required = false) String invDateFrom,
-            @RequestParam(required = false) String invDateTo
+            @RequestParam(required = false) String invDateTo,
+            ServerWebExchange exchange
     ) {
+        if (!canAccessHost(exchange, hostId)) {
+            log.warn("[FINANCE-IDOR] Blocked cross-host dashboard access: caller={} targetHostId={}",
+                    verifiedAttr(exchange, ReactiveJwtAuthFilter.ATTR_VERIFIED_USERNAME), hostId);
+            return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).build());
+        }
         return financeService.getHostDashboard(
                 hostId,
                 transferDateFrom, transferDateTo,
@@ -72,7 +118,10 @@ public class FinanceController {
 
     // Host Account Balances (Admin Overview)
     @GetMapping("/host-balances")
-    public Flux<HostAccountBalance> getHostBalances() {
+    public Flux<HostAccountBalance> getHostBalances(ServerWebExchange exchange) {
+        if (!isPlatformAdmin(exchange)) {
+            return Flux.error(new ResponseStatusException(HttpStatus.FORBIDDEN, "Chỉ Quản trị viên Sàn mới có quyền xem toàn bộ số dư ví Host."));
+        }
         return financeService.getHostBalances();
     }
 
@@ -80,8 +129,14 @@ public class FinanceController {
     @PutMapping("/host/{hostId}/bank-account")
     public Mono<ResponseEntity<HostAccountBalance>> updateHostBankAccount(
             @PathVariable String hostId,
-            @RequestBody UpdateHostBankAccountRequest request
+            @RequestBody UpdateHostBankAccountRequest request,
+            ServerWebExchange exchange
     ) {
+        if (!canAccessHost(exchange, hostId)) {
+            log.warn("[FINANCE-IDOR] Blocked cross-host bank-account update: caller={} targetHostId={}",
+                    verifiedAttr(exchange, ReactiveJwtAuthFilter.ATTR_VERIFIED_USERNAME), hostId);
+            return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).build());
+        }
         return financeService.updateHostBankAccount(hostId, request).map(ResponseEntity::ok);
     }
 
@@ -105,14 +160,28 @@ public class FinanceController {
     public Flux<HostReceivableDTO> getHostAmountDue(
             @PathVariable String hostId,
             @RequestParam(required = false) String dateFrom,
-            @RequestParam(required = false) String dateTo
+            @RequestParam(required = false) String dateTo,
+            ServerWebExchange exchange
     ) {
+        if (!canAccessHost(exchange, hostId)) {
+            log.warn("[FINANCE-IDOR] Blocked cross-host amount-due access: caller={} targetHostId={}",
+                    verifiedAttr(exchange, ReactiveJwtAuthFilter.ATTR_VERIFIED_USERNAME), hostId);
+            return Flux.error(new ResponseStatusException(HttpStatus.FORBIDDEN, "Không có quyền truy cập công nợ của Host khác."));
+        }
         return financeService.getHostAmountDue(hostId, dateFrom, dateTo);
     }
 
     // Host Pays Commission Settlement (VietQR / Bank / Gateway)
     @PostMapping("/host/pay-commission")
-    public Mono<ResponseEntity<Settlement>> payHostCommission(@RequestBody PayCommissionRequest request) {
+    public Mono<ResponseEntity<Settlement>> payHostCommission(
+            @RequestBody PayCommissionRequest request,
+            ServerWebExchange exchange) {
+        if (request == null || !canAccessHost(exchange, request.getHostId())) {
+            log.warn("[FINANCE-IDOR] Blocked cross-host pay-commission: caller={} targetHostId={}",
+                    verifiedAttr(exchange, ReactiveJwtAuthFilter.ATTR_VERIFIED_USERNAME),
+                    request != null ? request.getHostId() : "null");
+            return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).build());
+        }
         return financeService.payHostCommission(request).map(ResponseEntity::ok);
     }
 
@@ -200,13 +269,26 @@ public class FinanceController {
             @RequestParam(required = false) String hostId,
             @RequestParam(required = false) String type,
             @RequestParam(required = false) String dateFrom,
-            @RequestParam(required = false) String dateTo
+            @RequestParam(required = false) String dateTo,
+            ServerWebExchange exchange
     ) {
-        return financeService.getLedgerEntries(hostId, type, dateFrom, dateTo);
+        String scopedHostId = hostId;
+        if (!isPlatformAdmin(exchange)) {
+            if (hostId != null && !hostId.isBlank() && !canAccessHost(exchange, hostId)) {
+                return Flux.error(new ResponseStatusException(HttpStatus.FORBIDDEN, "Không có quyền xem sổ cái tài chính của Host khác."));
+            }
+            scopedHostId = resolveCallerHostId(exchange);
+        }
+        return financeService.getLedgerEntries(scopedHostId, type, dateFrom, dateTo);
     }
 
     @PostMapping("/ledger/manual-entry")
-    public Mono<ResponseEntity<FinancialLedger>> createManualLedgerEntry(@RequestBody ManualLedgerEntryRequest request) {
+    public Mono<ResponseEntity<FinancialLedger>> createManualLedgerEntry(
+            @RequestBody ManualLedgerEntryRequest request,
+            ServerWebExchange exchange) {
+        if (!isPlatformAdmin(exchange)) {
+            return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).build());
+        }
         return financeService.createManualLedgerEntry(request).map(ResponseEntity::ok);
     }
 
@@ -215,49 +297,91 @@ public class FinanceController {
     public Flux<Settlement> getSettlements(
             @RequestParam(required = false) String hostId,
             @RequestParam(required = false) String dateFrom,
-            @RequestParam(required = false) String dateTo
+            @RequestParam(required = false) String dateTo,
+            ServerWebExchange exchange
     ) {
-        return financeService.getSettlements(hostId, dateFrom, dateTo);
+        String scopedHostId = hostId;
+        if (!isPlatformAdmin(exchange)) {
+            if (hostId != null && !hostId.isBlank() && !canAccessHost(exchange, hostId)) {
+                return Flux.error(new ResponseStatusException(HttpStatus.FORBIDDEN, "Không có quyền xem phiếu quyết toán của Host khác."));
+            }
+            scopedHostId = resolveCallerHostId(exchange);
+        }
+        return financeService.getSettlements(scopedHostId, dateFrom, dateTo);
     }
 
     @PostMapping("/settlements")
-    public Mono<ResponseEntity<Settlement>> createSettlement(@RequestBody CreateSettlementRequest request) {
+    public Mono<ResponseEntity<Settlement>> createSettlement(
+            @RequestBody CreateSettlementRequest request,
+            ServerWebExchange exchange) {
+        if (!isPlatformAdmin(exchange)) {
+            if (request == null || !canAccessHost(exchange, request.getHostId())) {
+                log.warn("[FINANCE-IDOR] Blocked cross-host settlement creation: caller={} targetHostId={}",
+                        verifiedAttr(exchange, ReactiveJwtAuthFilter.ATTR_VERIFIED_USERNAME),
+                        request != null ? request.getHostId() : "null");
+                return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).build());
+            }
+            String reqType = request.getSettlementType() != null ? request.getSettlementType().trim().toUpperCase() : "PLATFORM_PAYOUT";
+            if ("PLATFORM_WALLET_PAYOUT".equals(reqType)) {
+                log.warn("[FINANCE-AUTHZ] Blocked non-admin attempt to credit host wallet via PLATFORM_WALLET_PAYOUT: caller={}",
+                        verifiedAttr(exchange, ReactiveJwtAuthFilter.ATTR_VERIFIED_USERNAME));
+                return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).build());
+            }
+        }
         return financeService.createSettlement(request).map(ResponseEntity::ok);
     }
 
     @PutMapping("/settlements/{id}/approve")
     public Mono<ResponseEntity<Settlement>> approveSettlement(
             @PathVariable Long id,
-            @RequestHeader(value = "X-Username", required = false) String username,
-            @RequestBody(required = false) Map<String, String> body
+            @RequestBody(required = false) Map<String, String> body,
+            ServerWebExchange exchange
     ) {
+        if (!isPlatformAdmin(exchange)) {
+            return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).build());
+        }
+        String username = verifiedAttr(exchange, ReactiveJwtAuthFilter.ATTR_VERIFIED_USERNAME);
         String note = body != null ? body.get("note") : null;
-        return financeService.approveSettlement(id, username, false, note).map(ResponseEntity::ok);
+        return financeService.approveSettlement(id, !username.isBlank() ? username : "ADMIN", false, note).map(ResponseEntity::ok);
     }
 
     // Tier-2 Senior Approval Gate (CFO / Super Admin final sign-off before Bank Payout / High-Value Disbursement)
+    // Strictly FAIL-CLOSED using HMAC/JWT-verified exchange attributes (never trusts raw X-User-Role header!)
     @PutMapping("/settlements/{id}/senior-approve")
     public Mono<ResponseEntity<Settlement>> seniorApproveSettlement(
             @PathVariable Long id,
-            @RequestHeader(value = "X-Username", required = false) String username,
-            @RequestHeader(value = "X-User-Role", required = false) String role,
-            @RequestBody(required = false) Map<String, String> body
+            @RequestBody(required = false) Map<String, String> body,
+            ServerWebExchange exchange
     ) {
-        String r = role != null ? role.toUpperCase() : "";
-        boolean isSenior = r.isBlank() || r.contains("ADMIN") || r.contains("CFO") || r.contains("DIRECTOR") || r.contains("FINANCE_LEAD");
-        if (!isSenior) {
-            return Mono.just(ResponseEntity.status(403).build());
+        if (!isPlatformAdmin(exchange)) {
+            log.warn("[FINANCE-SENIOR] Blocked non-admin senior approval: caller={} settlementId={}",
+                    verifiedAttr(exchange, ReactiveJwtAuthFilter.ATTR_VERIFIED_USERNAME), id);
+            return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).build());
         }
+        String subRole = verifiedAttr(exchange, ReactiveJwtAuthFilter.ATTR_VERIFIED_SUB_ROLE).toUpperCase();
+        String actions = verifiedAttr(exchange, ReactiveJwtAuthFilter.ATTR_VERIFIED_ACTIONS);
+        boolean isSenior = !subRole.isBlank() && (
+                subRole.contains("SUPER_ADMIN") || "ADMIN".equals(subRole)
+                        || subRole.contains("CFO") || subRole.contains("DIRECTOR") || subRole.contains("FINANCE")
+        ) || (actions.contains("*") || actions.contains("SETTLEMENT_FULL"));
+        if (!isSenior) {
+            return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).build());
+        }
+        String username = verifiedAttr(exchange, ReactiveJwtAuthFilter.ATTR_VERIFIED_USERNAME);
         String note = body != null ? body.get("note") : null;
-        return financeService.approveSettlement(id, username != null ? username : "SUPER_ADMIN", true, note)
+        return financeService.approveSettlement(id, !username.isBlank() ? username : "SUPER_ADMIN", true, note)
                 .map(ResponseEntity::ok);
     }
 
     @PutMapping("/settlements/{id}/reject")
     public Mono<ResponseEntity<Settlement>> rejectSettlement(
             @PathVariable Long id,
-            @RequestBody(required = false) RejectSettlementRequest request
+            @RequestBody(required = false) RejectSettlementRequest request,
+            ServerWebExchange exchange
     ) {
+        if (!isPlatformAdmin(exchange)) {
+            return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).build());
+        }
         String reason = request != null ? request.getReason() : null;
         return financeService.rejectSettlement(id, reason).map(ResponseEntity::ok);
     }

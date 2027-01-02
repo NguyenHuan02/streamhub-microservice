@@ -38,16 +38,46 @@ public class UserController {
         return ResponseEntity.ok(response);
     }
 
+    private boolean isPlatformAdmin(org.springframework.security.core.Authentication auth) {
+        return auth != null && auth.isAuthenticated()
+                && auth.getAuthorities().stream().anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+    }
+
+    private boolean isModeratorOrAdmin(org.springframework.security.core.Authentication auth) {
+        return auth != null && auth.isAuthenticated()
+                && auth.getAuthorities().stream().anyMatch(a ->
+                "ROLE_ADMIN".equals(a.getAuthority()) || "ROLE_MODERATOR".equals(a.getAuthority()));
+    }
+
     @GetMapping("/{id:[0-9]+}")
-    public ResponseEntity<UserDTO> getUserById(@PathVariable Long id) {
+    public ResponseEntity<UserDTO> getUserById(
+            @PathVariable Long id,
+            org.springframework.security.core.Authentication authentication) {
         log.info("GET request to fetch user with ID: {}", id);
+        if (!isModeratorOrAdmin(authentication)) {
+            if (authentication == null || !authentication.isAuthenticated()) {
+                throw new org.springframework.security.access.AccessDeniedException("Yêu cầu đăng nhập.");
+            }
+            UserDTO current = userService.getUserByUsername(authentication.getName());
+            if (current == null || !id.equals(current.getId())) {
+                throw new org.springframework.security.access.AccessDeniedException("Bạn chỉ có quyền xem hồ sơ của chính mình.");
+            }
+        }
         UserDTO user = userService.getUserById(id);
         return ResponseEntity.ok(user);
     }
 
     @GetMapping("/username/{username}")
-    public ResponseEntity<UserDTO> getUserByUsername(@PathVariable String username) {
+    public ResponseEntity<UserDTO> getUserByUsername(
+            @PathVariable String username,
+            org.springframework.security.core.Authentication authentication) {
         log.info("GET request to fetch user with username: {}", username);
+        if (!isModeratorOrAdmin(authentication)) {
+            if (authentication == null || !authentication.isAuthenticated()
+                    || !username.equalsIgnoreCase(authentication.getName())) {
+                throw new org.springframework.security.access.AccessDeniedException("Bạn chỉ có quyền xem hồ sơ của chính mình.");
+            }
+        }
         UserDTO user = userService.getUserByUsername(username);
         return ResponseEntity.ok(user);
     }
@@ -69,7 +99,17 @@ public class UserController {
         log.info("GET request for public user profile with username: {}", username);
         try {
             UserDTO user = userService.getUserByUsername(username);
-            return ResponseEntity.ok(user);
+            // Strip sensitive PII from public endpoint (never expose email, phone, CCCD, address, birthDate, permissions)
+            UserDTO safePublic = UserDTO.builder()
+                    .id(user.getId())
+                    .username(user.getUsername())
+                    .firstName(user.getFirstName())
+                    .lastName(user.getLastName())
+                    .avatarUrl(user.getAvatarUrl())
+                    .role(user.getRole())
+                    .isActive(user.getIsActive())
+                    .build();
+            return ResponseEntity.ok(safePublic);
         } catch (Exception e) {
             log.warn("User not found with username: {}, returning public fallback DTO", username);
             UserDTO fallback = UserDTO.builder()
@@ -90,30 +130,93 @@ public class UserController {
         return ResponseEntity.ok(users);
     }
 
+    private static final java.util.Set<String> RESERVED_PLATFORM_SUBROLES = java.util.Set.of(
+            "ADMIN", "SUPER_ADMIN", "SYSTEM_ADMIN", "FINANCE_ADMIN",
+            "BOOKING_ADMIN", "CONTENT_ADMIN", "REPORT_ADMIN", "SUPPORT_ADMIN"
+    );
+
+    private void requireAdminOrOwnStaff(Long targetUserId, org.springframework.security.core.Authentication auth, String deniedMsg) {
+        if (isPlatformAdmin(auth)) {
+            return;
+        }
+        if (auth == null || !auth.isAuthenticated()) {
+            throw new org.springframework.security.access.AccessDeniedException(deniedMsg);
+        }
+        UserDTO current = userService.getUserByUsername(auth.getName());
+        UserDTO target = userService.getUserById(targetUserId);
+        boolean isOwnStaff = current != null && target != null
+                && target.getParentAgentId() != null
+                && target.getParentAgentId().equals(current.getId());
+        if (!isOwnStaff) {
+            throw new org.springframework.security.access.AccessDeniedException(deniedMsg);
+        }
+    }
+
     @PutMapping("/{id}")
-    public ResponseEntity<UserDTO> updateUser(@PathVariable Long id, @Valid @RequestBody UserDTO userDTO) {
+    public ResponseEntity<UserDTO> updateUser(
+            @PathVariable Long id,
+            @Valid @RequestBody UserDTO userDTO,
+            org.springframework.security.core.Authentication authentication) {
         log.info("PUT request to update user with ID: {}", id);
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new org.springframework.security.access.AccessDeniedException("Yêu cầu đăng nhập.");
+        }
+        if (!isPlatformAdmin(authentication)) {
+            UserDTO current = userService.getUserByUsername(authentication.getName());
+            UserDTO target = userService.getUserById(id);
+            boolean isSelf = current != null && id.equals(current.getId());
+            boolean isOwnStaff = current != null && target != null
+                    && target.getParentAgentId() != null
+                    && target.getParentAgentId().equals(current.getId());
+
+            if (!isSelf && !isOwnStaff) {
+                throw new org.springframework.security.access.AccessDeniedException("Bạn không có quyền chỉnh sửa tài khoản người khác!");
+            }
+
+            // Anti-Mass-Assignment: non-Admin callers can NEVER escalate role or re-parent accounts
+            userDTO.setRole(null);
+            userDTO.setParentAgentId(null);
+
+            if (isSelf) {
+                // Self-profile update cannot alter subRole, active status, or bypass currentPassword check
+                userDTO.setSubRole(null);
+                userDTO.setIsActive(null);
+                userDTO.setPassword(null);
+            } else if (userDTO.getSubRole() != null
+                    && RESERVED_PLATFORM_SUBROLES.contains(userDTO.getSubRole().trim().toUpperCase())) {
+                throw new org.springframework.security.access.AccessDeniedException("Không thể gán vai trò Quản trị Sàn cho nhân viên cơ sở!");
+            }
+        }
         UserDTO updatedUser = userService.updateUser(id, userDTO);
         return ResponseEntity.ok(updatedUser);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteUser(@PathVariable Long id) {
+    public ResponseEntity<?> deleteUser(
+            @PathVariable Long id,
+            org.springframework.security.core.Authentication authentication) {
         log.info("DELETE request for user with ID: {}", id);
+        requireAdminOrOwnStaff(id, authentication, "Bạn không có quyền xóa tài khoản này!");
         userService.deleteUser(id);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
     @PutMapping("/{id}/activate")
-    public ResponseEntity<UserDTO> activateUser(@PathVariable Long id) {
+    public ResponseEntity<UserDTO> activateUser(
+            @PathVariable Long id,
+            org.springframework.security.core.Authentication authentication) {
         log.info("PUT request to activate user with ID: {}", id);
+        requireAdminOrOwnStaff(id, authentication, "Bạn không có quyền kích hoạt tài khoản này!");
         UserDTO user = userService.activateUser(id);
         return ResponseEntity.ok(user);
     }
 
     @PutMapping("/{id}/deactivate")
-    public ResponseEntity<UserDTO> deactivateUser(@PathVariable Long id) {
+    public ResponseEntity<UserDTO> deactivateUser(
+            @PathVariable Long id,
+            org.springframework.security.core.Authentication authentication) {
         log.info("PUT request to deactivate user with ID: {}", id);
+        requireAdminOrOwnStaff(id, authentication, "Bạn không có quyền khóa tài khoản này!");
         UserDTO user = userService.deactivateUser(id);
         return ResponseEntity.ok(user);
     }
@@ -126,8 +229,21 @@ public class UserController {
     }
 
     @GetMapping("/agents/{parentAgentId}/staff")
-    public ResponseEntity<List<UserDTO>> getStaffByParentAgent(@PathVariable Long parentAgentId) {
+    public ResponseEntity<List<UserDTO>> getStaffByParentAgent(
+            @PathVariable Long parentAgentId,
+            org.springframework.security.core.Authentication authentication) {
         log.info("GET request for staff of parent agent ID: {}", parentAgentId);
+        if (!isPlatformAdmin(authentication)) {
+            if (authentication == null || !authentication.isAuthenticated()) {
+                throw new org.springframework.security.access.AccessDeniedException("Yêu cầu đăng nhập.");
+            }
+            UserDTO current = userService.getUserByUsername(authentication.getName());
+            boolean allowed = current != null && (parentAgentId.equals(current.getId())
+                    || (current.getParentAgentId() != null && parentAgentId.equals(current.getParentAgentId())));
+            if (!allowed) {
+                throw new org.springframework.security.access.AccessDeniedException("Bạn không có quyền xem danh sách nhân sự của cơ sở khác!");
+            }
+        }
         List<UserDTO> staff = userService.getStaffByParentAgent(parentAgentId);
         return ResponseEntity.ok(staff);
     }
@@ -154,9 +270,11 @@ public class UserController {
     @PutMapping("/{id}/permissions")
     public ResponseEntity<UserDTO> updateUserPermissions(
             @PathVariable Long id,
-            @RequestBody java.util.Map<String, Object> body
+            @RequestBody java.util.Map<String, Object> body,
+            org.springframework.security.core.Authentication authentication
     ) {
         log.info("PUT request to update permissions for user ID: {}", id);
+        requireAdminOrOwnStaff(id, authentication, "Bạn không có quyền thay đổi quyền hạn của tài khoản này!");
         Object perms = body.get("permissions");
         String permissionsStr = perms != null ? perms.toString() : "";
         UserDTO updated = userService.updateUserPermissions(id, permissionsStr);

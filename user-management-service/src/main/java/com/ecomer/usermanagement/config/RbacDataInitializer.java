@@ -463,8 +463,9 @@ public class RbacDataInitializer implements CommandLineRunner {
                 ep("POST",   "/platform-rbac",                                   "SYSTEM_CONFIG_FULL", null, "user-service", "Tạo/sửa vai trò cấp sàn (Platform Admin)", false),
                 ep("DELETE", "/platform-rbac/*",                                 "SYSTEM_CONFIG_FULL", null, "user-service", "Xóa vai trò cấp sàn (Platform Admin)", false),
 
-                ep("GET",    "/permissions/endpoint-map",                        "PUBLIC", null, "user-service", "Tải endpoint-map (nội bộ/gateway)", true),
-                ep("GET",    "/permissions/rbac-snapshot",                       "PUBLIC", null, "user-service", "Tải snapshot RBAC toàn hệ thống (nội bộ/gateway)", true),
+                ep("GET",    "/permissions/endpoint-map",                        "SYSTEM_CONFIG_FULL", null, "user-service", "Tải endpoint-map (chỉ nội bộ/Admin)", false),
+                ep("GET",    "/permissions/rbac-snapshot",                       "SYSTEM_CONFIG_FULL", null, "user-service", "Tải snapshot RBAC toàn hệ thống (chỉ nội bộ/Admin)", false),
+                ep("PUT",    "/auth/google/config",                              "SYSTEM_CONFIG_FULL", null, "user-service", "Cập nhật Google OAuth Client ID (Chỉ Admin)", false),
                 ep("GET",    "/permissions/endpoints",                           "SYSTEM_CONFIG_FULL,STAFF_VIEW", null, "user-service", "Xem bảng cấu hình API endpoint permissions", false),
                 ep("POST",   "/permissions/endpoints",                           "SYSTEM_CONFIG_FULL", null, "user-service", "Thêm/cập nhật rule API endpoint permission", false),
                 ep("PUT",    "/permissions/endpoints/*",                         "SYSTEM_CONFIG_FULL", null, "user-service", "Cập nhật rule API endpoint permission theo ID", false),

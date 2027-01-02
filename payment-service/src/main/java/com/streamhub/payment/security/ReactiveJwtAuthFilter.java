@@ -39,6 +39,15 @@ import java.util.Base64;
 @Order(-50)
 public class ReactiveJwtAuthFilter implements WebFilter {
 
+    public static final String ATTR_VERIFIED_USERNAME = "VERIFIED_USERNAME";
+    public static final String ATTR_VERIFIED_USER_ID = "VERIFIED_USER_ID";
+    public static final String ATTR_VERIFIED_PARENT_AGENT_ID = "VERIFIED_PARENT_AGENT_ID";
+    public static final String ATTR_VERIFIED_OWNER_AGENT = "VERIFIED_OWNER_AGENT";
+    public static final String ATTR_VERIFIED_ROLES = "VERIFIED_ROLES";
+    public static final String ATTR_VERIFIED_SUB_ROLE = "VERIFIED_SUB_ROLE";
+    public static final String ATTR_VERIFIED_ACTIONS = "VERIFIED_ACTIONS";
+    public static final String ATTR_IS_PLATFORM_ADMIN = "VERIFIED_IS_PLATFORM_ADMIN";
+
     private static final long MAX_CLOCK_SKEW_MS = 5 * 60 * 1000L;
 
     @Value("${jwt.secret:your-secret-key-change-this-in-production-environment-please-use-at-least-32-characters}")
@@ -90,6 +99,10 @@ public class ReactiveJwtAuthFilter implements WebFilter {
 
         if (StringUtils.hasText(gwUser) && verifyGatewaySignature(
                 gwTs, gwSig, gwUser, gwSubRole, gwOwner, gwActions, gwModules)) {
+            String gwUserId = request.getHeaders().getFirst("X-User-Id");
+            String gwParentAgentId = request.getHeaders().getFirst("X-Parent-Agent-Id");
+            String gwRoles = request.getHeaders().getFirst("X-User-Roles");
+            populateVerifiedAttributes(exchange, gwUser, gwUserId, gwParentAgentId, gwOwner, gwRoles, gwSubRole, gwActions);
             return chain.filter(exchange);
         }
 
@@ -109,25 +122,77 @@ public class ReactiveJwtAuthFilter implements WebFilter {
                     .getPayload();
 
             String username = claims.getSubject();
+            String userId = claims.get("userId") != null ? claims.get("userId").toString() : "";
+            String parentAgentId = claims.get("parentAgentId") != null ? claims.get("parentAgentId").toString() : "";
+            String ownerAgent = claims.get("ownerAgent") != null ? claims.get("ownerAgent").toString() : username;
+            String rolesCsv = extractRolesCsv(claims.get("roles"));
+            String subRole = claims.get("subRole") != null ? claims.get("subRole").toString() : "";
             String allowedActions = claims.get("allowedActions", String.class);
             if (!StringUtils.hasText(username)) {
                 return onError(exchange, HttpStatus.UNAUTHORIZED, "Invalid JWT subject");
             }
 
-            // Direct-call defense-in-depth for platform-only mutation/admin endpoints
+            // Direct-call defense-in-depth for ALL platform-only mutation/admin endpoints
             boolean isPlatformOnlyPath = path.startsWith("/api/v1/finance/admin")
+                    || path.startsWith("/api/v1/finance/host-balances")
                     || (HttpMethod.POST.equals(method) && path.startsWith("/api/v1/finance/platform-settings"))
-                    || path.startsWith("/api/v1/finance/platform-settings/history");
-            if (isPlatformOnlyPath && !hasAnyAction(allowedActions, "*", "SYSTEM_CONFIG_FULL", "COMMISSION_FULL", "PAYMENT_FULL", "SETTLEMENT_FULL", "REPORT_FULL")) {
+                    || path.startsWith("/api/v1/finance/platform-settings/history")
+                    || ((HttpMethod.POST.equals(method) || HttpMethod.DELETE.equals(method)) && path.startsWith("/api/v1/finance/commission-rules"))
+                    || ((HttpMethod.POST.equals(method) || HttpMethod.DELETE.equals(method)) && path.startsWith("/api/v1/finance/tax-rules"))
+                    || ((HttpMethod.POST.equals(method) || HttpMethod.PUT.equals(method) || HttpMethod.DELETE.equals(method)) && path.startsWith("/api/v1/finance/fee-tax-configs"))
+                    || path.startsWith("/api/v1/finance/ledger/manual-entry")
+                    || (HttpMethod.PUT.equals(method) && path.startsWith("/api/v1/finance/settlements/"))
+                    || path.startsWith("/api/v1/finance/reconciliations");
+            boolean isPlatformAdmin = isAdminRole(rolesCsv);
+            if (isPlatformOnlyPath && (!isPlatformAdmin || !hasAnyAction(allowedActions, "*", "SYSTEM_CONFIG_FULL", "COMMISSION_FULL", "PAYMENT_FULL", "SETTLEMENT_FULL", "REPORT_FULL"))) {
                 log.warn("PaymentService direct admin access forbidden for user: {} on path: {}", username, path);
                 return onError(exchange, HttpStatus.FORBIDDEN, "Access denied: Insufficient platform finance permissions");
             }
 
+            populateVerifiedAttributes(exchange, username, userId, parentAgentId, ownerAgent, rolesCsv, subRole, allowedActions);
             return chain.filter(exchange);
         } catch (Exception e) {
             log.warn("Invalid JWT in PaymentService for path {}: {}", path, e.getMessage());
             return onError(exchange, HttpStatus.UNAUTHORIZED, "Invalid or expired JWT token");
         }
+    }
+
+    private void populateVerifiedAttributes(ServerWebExchange exchange,
+                                            String username, String userId, String parentAgentId,
+                                            String ownerAgent, String rolesCsv, String subRole, String actionsCsv) {
+        exchange.getAttributes().put(ATTR_VERIFIED_USERNAME, nullSafe(username));
+        exchange.getAttributes().put(ATTR_VERIFIED_USER_ID, nullSafe(userId));
+        exchange.getAttributes().put(ATTR_VERIFIED_PARENT_AGENT_ID, nullSafe(parentAgentId));
+        exchange.getAttributes().put(ATTR_VERIFIED_OWNER_AGENT, nullSafe(ownerAgent));
+        exchange.getAttributes().put(ATTR_VERIFIED_ROLES, nullSafe(rolesCsv));
+        exchange.getAttributes().put(ATTR_VERIFIED_SUB_ROLE, nullSafe(subRole));
+        exchange.getAttributes().put(ATTR_VERIFIED_ACTIONS, nullSafe(actionsCsv));
+        exchange.getAttributes().put(ATTR_IS_PLATFORM_ADMIN, isAdminRole(rolesCsv));
+    }
+
+    private boolean isAdminRole(String rolesCsv) {
+        if (!StringUtils.hasText(rolesCsv)) return false;
+        for (String r : rolesCsv.split(",")) {
+            String clean = r.trim().toUpperCase();
+            if ("ADMIN".equals(clean) || "ROLE_ADMIN".equals(clean) || "SUPER_ADMIN".equals(clean) || "ROLE_SUPER_ADMIN".equals(clean)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private String extractRolesCsv(Object rolesObj) {
+        if (rolesObj instanceof java.util.Collection<?> col) {
+            StringBuilder sb = new StringBuilder();
+            for (Object item : col) {
+                if (item != null) {
+                    if (sb.length() > 0) sb.append(',');
+                    sb.append(item);
+                }
+            }
+            return sb.toString();
+        }
+        return rolesObj != null ? rolesObj.toString().replace("[", "").replace("]", "") : "";
     }
 
     private boolean verifyGatewaySignature(String timestamp, String signature, String username,

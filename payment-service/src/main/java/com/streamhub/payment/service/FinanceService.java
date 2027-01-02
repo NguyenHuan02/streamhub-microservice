@@ -2505,6 +2505,7 @@ public class FinanceService {
 
             // HOST SELF-SERVICE INSTANT BANK WITHDRAWAL (PLATFORM_PAYOUT):
             // Host can freely withdraw from their Electronic Wallet to their Bank Account instantly with zero Admin approval!
+            // Uses an ATOMIC PostgreSQL conditional UPDATE (row-level lock) to eliminate double-spend race conditions.
             if (isBankWithdraw) {
                 BigDecimal availableNow = nz(bal.getAvailablePayoutBalance());
                 if (bal.getId() == null || availableNow.compareTo(finalPayout) < 0) {
@@ -2517,10 +2518,6 @@ public class FinanceService {
                 s.setPaidAt(now);
                 s.setRequiresSeniorApproval(false);
                 s.setApprovalNote("Host tự rút trực tiếp từ Ví điện tử về Ngân hàng (tức thì)");
-
-                bal.setWalletCode(walletCode);
-                bal.setAvailablePayoutBalance(availableNow.subtract(finalPayout).max(BigDecimal.ZERO));
-                bal.setUpdatedAt(now);
 
                 FinancialLedger withdrawLedger = FinancialLedger.builder()
                         .transactionId("TX-WDR-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase())
@@ -2541,8 +2538,27 @@ public class FinanceService {
                         .updatedAt(now)
                         .build();
 
-                return balanceRepository.save(bal)
-                        .then(settlementRepository.save(s))
+                return databaseClient.sql(
+                                "UPDATE host_account_balances " +
+                                "SET available_payout_balance = available_payout_balance - :amount, " +
+                                "    wallet_code = COALESCE(NULLIF(wallet_code, ''), :walletCode), " +
+                                "    updated_at = NOW() " +
+                                "WHERE host_id = :hostId " +
+                                "  AND COALESCE(available_payout_balance, 0) >= :amount")
+                        .bind("amount", finalPayout)
+                        .bind("walletCode", walletCode)
+                        .bind("hostId", req.getHostId())
+                        .fetch()
+                        .rowsUpdated()
+                        .flatMap(updated -> {
+                            if (updated == null || updated == 0L) {
+                                return Mono.error(new IllegalStateException(String.format(
+                                        "Số dư khả dụng trong Ví %s không đủ để rút %,dđ (giao dịch đồng thời đã bị chặn).",
+                                        walletCode, finalPayout.longValue()
+                                )));
+                            }
+                            return settlementRepository.save(s);
+                        })
                         .flatMap(saved -> ledgerRepository.save(withdrawLedger)
                                 .then(financeArchitectureService.postSettlementJournal(saved, finalPayout, true).onErrorResume(e -> Mono.empty()))
                                 .thenReturn(saved))

@@ -142,10 +142,10 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,gateway,metrics
+        include: health,info
   endpoint:
     health:
-      show-details: always
+      show-details: when_authorized
 
 jwt:
   secret: ${JWT_SECRET:your-secret-key-change-this-in-production-environment-please-use-at-least-32-characters}

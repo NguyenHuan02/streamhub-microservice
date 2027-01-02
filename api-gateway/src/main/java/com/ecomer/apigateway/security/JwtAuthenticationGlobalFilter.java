@@ -56,22 +56,29 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter, Ordered {
     private final RbacPolicyService rbacPolicyService;
     private final AntPathMatcher pathMatcher = new AntPathMatcher();
 
-    // Infrastructure routes (always pass without JWT; internal controller checks its own secret)
+    // Infrastructure routes (strictly scoped — never open wildcard /auth/**, /actuator/**, or /permissions/rbac-snapshot!)
     private static final List<String> INFRA_PUBLIC_ANY_METHOD = List.of(
-            "/api/v1/auth/**", "/auth/**",
             "/health", "/api/v1/health",
-            "/actuator/**",
             "/api/v1/system/client-config",
-            "/swagger-ui.html", "/swagger-ui/**",
-            "/v3/api-docs/**", "/*-service/v3/api-docs/**", "/api/v1/v3/api-docs/**",
-            "/api/v1/internal/rbac/**",
-            "/api/v1/permissions/endpoint-map", "/permissions/endpoint-map",
-            "/api/v1/permissions/rbac-snapshot", "/permissions/rbac-snapshot",
-            "/api/v1/locations/**", "/locations/**"
+            "/api/v1/internal/rbac/**"
     );
 
-    // Media & public profile streaming — strictly GET ONLY (never allow unauthenticated POST uploads!)
+    // Public authentication POST endpoints ONLY (PUT /auth/google/config MUST require Admin RBAC!)
+    private static final List<String> INFRA_PUBLIC_POST_ONLY = List.of(
+            "/api/v1/auth/login", "/auth/login",
+            "/api/v1/auth/register", "/auth/register",
+            "/api/v1/auth/refresh", "/auth/refresh",
+            "/api/v1/auth/google", "/auth/google",
+            "/api/v1/auth/forgot-password", "/auth/forgot-password",
+            "/api/v1/auth/reset-password", "/auth/reset-password",
+            "/api/v1/auth/logout", "/auth/logout"
+    );
+
+    // Media, health, locations & public profile streaming — strictly GET ONLY (never allow unauthenticated POST/PUT!)
     private static final List<String> INFRA_PUBLIC_GET_ONLY = List.of(
+            "/actuator/health", "/actuator/health/**",
+            "/api/v1/auth/google/config", "/auth/google/config",
+            "/api/v1/locations/**", "/locations/**",
             "/api/v1/media/images/**", "/media/images/**",
             "/api/v1/media/thumbnails/**", "/media/thumbnails/**",
             "/api/v1/media/stream/**", "/media/stream/**",
@@ -84,12 +91,15 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter, Ordered {
             "X-Gateway-Public",
             "X-Gateway-Timestamp",
             "X-Gateway-Signature",
+            "X-Internal-Secret",
             "X-Username",
             "X-User-Id",
+            "X-User-Role",
             "X-User-Roles",
             "X-Sub-Role",
             "X-SubRole",
             "X-Owner-Agent",
+            "X-Parent-Agent-Id",
             "X-Allowed-Actions",
             "X-Allowed-Modules",
             "X-Data-Scope"
@@ -146,6 +156,7 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter, Ordered {
         // 5. Extract identity from JWT
         String username = claims.getSubject();
         String userId = claims.get("userId") != null ? claims.get("userId").toString() : "";
+        String parentAgentId = claims.get("parentAgentId") != null ? claims.get("parentAgentId").toString() : "";
         List<String> rolesList = extractRolesList(claims.get("roles"));
         String subRole = claims.get("subRole") != null ? claims.get("subRole").toString().trim() : "";
         String ownerAgent = claims.get("ownerAgent") != null ? claims.get("ownerAgent").toString().trim() : username;
@@ -179,6 +190,7 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter, Ordered {
         ServerHttpRequest mutated = sanitized.mutate()
                 .header("X-Username", username != null ? username : "")
                 .header("X-User-Id", userId)
+                .header("X-Parent-Agent-Id", parentAgentId)
                 .header("X-User-Roles", rolesStr)
                 .header("X-Sub-Role", effectiveSubRole)
                 .header("X-SubRole", effectiveSubRole)
@@ -216,6 +228,13 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter, Ordered {
         for (String pattern : INFRA_PUBLIC_ANY_METHOD) {
             if (pathMatcher.match(pattern, path)) {
                 return true;
+            }
+        }
+        if ("POST".equalsIgnoreCase(method)) {
+            for (String pattern : INFRA_PUBLIC_POST_ONLY) {
+                if (pathMatcher.match(pattern, path)) {
+                    return true;
+                }
             }
         }
         if ("GET".equalsIgnoreCase(method)) {

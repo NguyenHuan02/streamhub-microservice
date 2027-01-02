@@ -4,6 +4,7 @@ import com.ecomer.usermanagement.entity.User;
 import com.ecomer.usermanagement.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +33,9 @@ public class PasswordResetService {
     private final PlatformAuditLogService auditLogService;
     private final SecureRandom secureRandom = new SecureRandom();
 
+    @Value("${app.auth.expose-dev-otp:false}")
+    private boolean exposeDevOtp;
+
     private final Map<String, OtpRecord> activeOtps = new ConcurrentHashMap<>();
 
     public Map<String, Object> requestPasswordReset(String identifier, String ipAddress) {
@@ -42,12 +46,26 @@ public class PasswordResetService {
         User user = userRepository.findByUsernameOrEmail(key, key)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tài khoản khớp với \"" + key + "\"."));
 
+        // Never allow public unauthenticated self-service OTP password reset for platform ADMIN accounts
+        if (user.getRole() == User.UserRole.ADMIN) {
+            auditLogService.record(
+                    user.getUsername(),
+                    user.getSubRole() != null ? user.getSubRole() : "ADMIN",
+                    "PASSWORD_RESET_BLOCKED",
+                    "user:" + user.getUsername(),
+                    "CRITICAL",
+                    ipAddress,
+                    "Từ chối yêu cầu đặt lại mật khẩu công khai cho tài khoản Quản trị viên."
+            );
+            throw new IllegalArgumentException("Tài khoản Quản trị viên không hỗ trợ đặt lại mật khẩu công khai. Vui lòng liên hệ Super Admin nội bộ.");
+        }
+
         String otp = String.format("%06d", secureRandom.nextInt(1_000_000));
         Instant expiresAt = Instant.now().plusSeconds(OTP_TTL_SECONDS);
         activeOtps.put(user.getUsername().toLowerCase(), new OtpRecord(otp, expiresAt, 0));
 
-        log.info("[PASSWORD-RESET] Generated OTP [{}] for user [{}] (email={}, expires in 10m)",
-                otp, user.getUsername(), user.getEmail());
+        log.info("[PASSWORD-RESET] Generated OTP for user [{}] (email={}, expires in 10m)",
+                user.getUsername(), maskEmail(user.getEmail()));
 
         auditLogService.record(
                 user.getUsername(),
@@ -64,8 +82,10 @@ public class PasswordResetService {
         resp.put("username", user.getUsername());
         resp.put("maskedEmail", maskEmail(user.getEmail()));
         resp.put("expiresInSeconds", OTP_TTL_SECONDS);
-        // Returned in dev mode so local testing works without an external SMTP server
-        resp.put("devOtpCode", otp);
+        // Only expose devOtpCode when explicitly enabled in local dev config (default: false)
+        if (exposeDevOtp) {
+            resp.put("devOtpCode", otp);
+        }
         resp.put("message", "Đã tạo mã xác thực OTP 6 chữ số (hiệu lực 10 phút) cho tài khoản " + user.getUsername() + ".");
         return resp;
     }

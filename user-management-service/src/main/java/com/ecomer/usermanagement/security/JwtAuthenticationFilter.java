@@ -57,8 +57,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private String getJwtFromRequest(HttpServletRequest request) {
         String bearerToken = request.getHeader("Authorization");
-        log.info("Incoming request to {}: {}", request.getMethod(), request.getRequestURI());
-        log.info("Authorization header: {}", bearerToken);
+        log.debug("Incoming request to {}: {} (authHeader={})", request.getMethod(), request.getRequestURI(),
+                StringUtils.hasText(bearerToken) ? "Bearer [REDACTED]" : "none");
         if (StringUtils.hasText(bearerToken) && bearerToken.startsWith("Bearer ")) {
             return bearerToken.substring(7);
         }

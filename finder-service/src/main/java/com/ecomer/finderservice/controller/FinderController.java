@@ -20,7 +20,6 @@ import java.util.Map;
 @RestController
 @RequestMapping("/finder")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*", allowedHeaders = "*")
 @Slf4j
 public class FinderController {
 

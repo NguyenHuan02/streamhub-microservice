@@ -87,7 +87,14 @@ public class AuthController {
     }
 
     @PutMapping("/google/config")
-    public ResponseEntity<?> updateGoogleAuthConfig(@RequestBody Map<String, String> body) {
+    public ResponseEntity<?> updateGoogleAuthConfig(
+            @RequestBody Map<String, String> body,
+            org.springframework.security.core.Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()
+                || authentication.getAuthorities().stream().noneMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()))) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("message", "Chỉ Quản trị viên hệ thống mới được phép thay đổi cấu hình Google OAuth."));
+        }
         try {
             String clientId = body != null ? body.get("clientId") : "";
             return ResponseEntity.ok(googleAuthService.updateRuntimeClientId(clientId));

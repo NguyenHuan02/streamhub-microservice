@@ -96,6 +96,25 @@ public class FinderServiceImpl implements FinderService {
         if (!resolved.startsWith(root)) {
             throw new IllegalArgumentException("Invalid path traversal attempted: " + relativePath);
         }
+        // Symlink containment check: prevent escaping finderBaseDir via symbolic links
+        try {
+            Path realRoot = root.toRealPath();
+            if (Files.exists(resolved)) {
+                Path realTarget = resolved.toRealPath();
+                if (!realTarget.startsWith(realRoot)) {
+                    throw new IllegalArgumentException("Symlink path escape attempted: " + relativePath);
+                }
+            } else if (resolved.getParent() != null && Files.exists(resolved.getParent())) {
+                Path realParent = resolved.getParent().toRealPath();
+                if (!realParent.startsWith(realRoot)) {
+                    throw new IllegalArgumentException("Symlink parent escape attempted: " + relativePath);
+                }
+            }
+        } catch (IllegalArgumentException ex) {
+            throw ex;
+        } catch (IOException ex) {
+            throw new IllegalArgumentException("Cannot resolve safe real path: " + relativePath);
+        }
         return resolved;
     }
 

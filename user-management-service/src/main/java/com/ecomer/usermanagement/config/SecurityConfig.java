@@ -77,7 +77,9 @@ public class SecurityConfig {
                 .exceptionHandling(exception -> exception.authenticationEntryPoint(jwtAuthenticationEntryPoint))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authz -> authz
-                        .requestMatchers("/auth/login", "/auth/register", "/auth/refresh", "/auth/google", "/auth/google/config", "/auth/forgot-password", "/auth/reset-password", "/health").permitAll()
+                        .requestMatchers("/auth/login", "/auth/register", "/auth/refresh", "/auth/google", "/auth/forgot-password", "/auth/reset-password", "/health").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/auth/google/config").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/auth/google/config").hasRole("ADMIN")
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/actuator/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/permissions/endpoint-map", "/permissions/rbac-snapshot").permitAll()
